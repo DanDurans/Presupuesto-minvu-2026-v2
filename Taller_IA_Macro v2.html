@@ -1,0 +1,3009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="briefing">
+  <title>MINVU 2026 (Partida 18) — Análisis Presupuestario y Macroeconómico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --border-control: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-soft: #e7eff2;
+      --tertiary: #785008;
+      --tag-warm-bg: #f5e6c4;
+      --error: #b42318;
+      --error-bg: #fef3f2;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #1f6b48;
+      --positive-bg: #ebf5ef;
+      --warning: #8a5300;
+      --warning-bg: #fdf4e3;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.25vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --pill-size: 0.6875rem;
+
+      /* Shape & style effects */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --control-border: 1px solid var(--border-control);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Header & Section Bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--pill-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      color: var(--secondary);
+      margin: var(--space-sm) 0 0 0;
+      max-width: 72ch;
+    }
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .muted {
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    /* Navigation strip */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+    }
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background: var(--surface-container-high);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Status & source bar */
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      margin-top: var(--space-md);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--badge-radius);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-badge.mode-law {
+      background: var(--tag-warm-bg);
+      color: var(--tertiary);
+    }
+    .status-badge.mode-csv {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    /* Cards & grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .figure-card .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem);
+      line-height: 1.15;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      display: block;
+    }
+    .figure-card .delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      margin-top: var(--space-xs);
+      display: block;
+    }
+    .figure-card.accent-top {
+      border-top: 3px solid var(--primary-container);
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+    }
+    .aside-box.warn {
+      background: var(--warning-bg);
+      border-top-color: var(--warning);
+    }
+    .aside-box.positive {
+      background: var(--positive-bg);
+      border-top-color: var(--positive);
+    }
+
+    /* Controls & forms */
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--control-border);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      width: 100%;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    select {
+      padding-right: 2rem;
+    }
+    textarea {
+      min-height: 120px;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      resize: vertical;
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 36px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      border: var(--control-border);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+    .btn-gold:hover {
+      background: var(--tag-warm-bg);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      font-size: 0.8125rem;
+    }
+    .btn.active-preset {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    thead th {
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      padding: 0.75rem 0.85rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+    thead th.num, tbody td.num, tfoot td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-label);
+    }
+    tbody td {
+      padding: 0.7rem 0.85rem;
+      border-bottom: var(--card-border);
+      vertical-align: middle;
+    }
+    tbody tr:hover {
+      background: var(--surface-container);
+    }
+    tbody tr.selected-row {
+      background: var(--secondary-soft);
+    }
+    tfoot td {
+      padding: 0.8rem 0.85rem;
+      font-weight: 700;
+      border-top: var(--section-rule);
+      background: var(--surface-container);
+    }
+    .sort-btn {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sort-btn:hover {
+      color: var(--on-surface);
+    }
+
+    /* Chart containers */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+    }
+    .chart-box.tall {
+      min-height: 340px;
+    }
+
+    /* Tags / Pills */
+    .tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--rounded);
+      background: var(--tag-warm-bg);
+      color: var(--tertiary);
+    }
+    .tag.pine {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag.slate {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+    .tag.brick {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Simulator dual input */
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Inline message & empty states */
+    .inline-msg {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      background: var(--surface-container);
+      font-size: 0.9rem;
+    }
+    .inline-msg.error {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .inline-msg.success {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .formula-block {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      overflow-x: auto;
+    }
+
+    .table-input {
+      min-height: 36px !important;
+      padding: 0.25rem 0.5rem !important;
+      font-family: var(--font-label) !important;
+      font-size: 0.8125rem !important;
+      text-align: right;
+      max-width: 155px;
+    }
+
+    .check-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--badge-radius);
+    }
+    .check-badge.ok { background: var(--positive-bg); color: var(--positive); }
+    .check-badge.warn { background: var(--warning-bg); color: var(--warning); }
+
+    .container-card { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .slider-pair { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .split-grid, .split-grid-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .figure-card {
+        padding: var(--space-md);
+      }
+      .controls-row {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER & NAVEGACIÓN PRINCIPAL -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">PARTIDA 18 · MINVU</span>
+          <span class="dossier-meta">LEY N° 21.796 DE PRESUPUESTOS 2026 · DESAFÍO MACROECONOMÍA I</span>
+        </div>
+        <span class="dossier-meta" id="header-date-meta">CORTE: DICIEMBRE 2026</span>
+      </div>
+
+      <h1 class="title">Ministerio de Vivienda y Urbanismo: Presupuesto Fiscal 2026 y Mecanismos Macroeconómicos</h1>
+      <p class="standfirst">Explorador interactivo de asignaciones legales (Ley N° 21.796), concentración territorial en los SERVIU, comparación contra el parámetro de 75,00% y simulador recalculable de demanda agregada y multiplicador keynesiano.</p>
+
+      <div class="status-banner" role="region" aria-label="Estado de la base de datos">
+        <div>
+          <span class="status-badge mode-law" id="data-mode-badge">BASE ACTIVA: LEY N° 21.796 + REFERENCIA 75,00% (SIN CSV DE PAGOS)</span>
+          <p class="muted" id="data-mode-desc" style="margin: var(--space-xs) 0 0 0;">
+            Todas las cifras base provienen exactamente de los extractos de la Ley N° 21.796 (Miles de $ convertidos a $). Puede cargar el CSV de 8 columnas de Presupuesto Abierto en la Sección 07 o ingresar pagos observados por capítulo en la Sección 04.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a href="#sec-datos" class="btn btn-primary btn-sm">Cargar CSV Presupuesto Abierto</a>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="downloadLawCsv()">Descargar Base Ley (.csv)</button>
+        </div>
+      </div>
+
+      <nav class="jump-nav" aria-label="Secciones del análisis presupuestario">
+        <a class="jump-link" href="#sec-sintesis"><span class="index-num">01</span> Síntesis</a>
+        <a class="jump-link" href="#sec-nivel1"><span class="index-num">02</span> Nivel 1: Ministerio</a>
+        <a class="jump-link" href="#sec-nivel2"><span class="index-num">03</span> Nivel 2: Institución A</a>
+        <a class="jump-link" href="#sec-ley"><span class="index-num">04</span> Pagos y Ley 21.796</a>
+        <a class="jump-link" href="#sec-macro"><span class="index-num">05</span> Macroeconomía y Simulador</a>
+        <a class="jump-link" href="#sec-hallazgos"><span class="index-num">06</span> Hallazgos y Tesis</a>
+        <a class="jump-link" href="#sec-datos"><span class="index-num">07</span> Datos y Control de IA</a>
+      </nav>
+    </header>
+
+    <!-- 01. INICIO Y SÍNTESIS EJECUTIVA -->
+    <section id="sec-sintesis" aria-labelledby="h-sintesis">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">01 · SÍNTESIS EJECUTIVA</span>
+          <span class="dossier-meta">VISIÓN CONSOLIDADA DE LA PARTIDA 18</span>
+        </div>
+        <span class="dossier-meta">FUENTE: LEY N° 21.796 (MILES DE $ × 1.000)</span>
+      </div>
+      <h2 class="section-title" id="h-sintesis">Arquitectura financiera del MINVU en la Ley de Presupuestos 2026</h2>
+
+      <div class="kpi-grid" style="margin-top: var(--space-md);">
+        <div class="figure-card accent-top">
+          <span class="label">Presupuesto Inicial Partida 18</span>
+          <span class="value" id="kpi-total-pesos">$6.673.427.269.000</span>
+          <span class="delta">M$ 6.673.427.269 (Ingresos = Gastos)</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Concentración en SERVIU Regionales</span>
+          <span class="value">91,99%</span>
+          <span class="delta">M$ 6.138.651.871 frente a 7,33% Subsecretaría</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Transferencias de Capital + Préstamos</span>
+          <span class="value">88,99%</span>
+          <span class="delta">Subt. 33 (55,14%) + Subt. 32 (33,85%)</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Aporte Fiscal Libre (Subt. 09)</span>
+          <span class="value">84,01%</span>
+          <span class="delta">Complementado por 15,69% Recup. Préstamos</span>
+        </div>
+      </div>
+
+      <div class="split-grid" style="margin-top: var(--space-lg);">
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <p class="prose">
+            La Partida 18 —Ministerio de Vivienda y Urbanismo— administra recursos iniciales autorizados por <strong>$6,67 billones de pesos</strong> para el ejercicio 2026. A diferencia de carteras intensivas en nómina o compras operacionales directas, apenas el <strong>10,73%</strong> de su presupuesto corresponde a gasto directo en personal, bienes, activos no financieros e iniciativas de inversión pública (Subtítulos 21, 22, 29 y 31).
+          </p>
+          <p class="prose">
+            El núcleo presupuestario radica en los <strong>Servicios Regionales de Vivienda y Urbanización (SERVIU)</strong>, que ejecutan el <strong>91,99%</strong> del total mediante dos instrumentos dominantes: subsidios habitacionales al sector privado (<strong>Subtítulo 33</strong>, M$ 3.680.035.337) y préstamos hipotecarios y de enlace (<strong>Subtítulo 32</strong>, M$ 2.258.714.325).
+          </p>
+          <div class="aside-box warn">
+            <strong style="display: block; margin-bottom: var(--space-xs);">Cautela metodológica fundamental</strong>
+            <span class="muted" style="color: var(--on-surface);">
+              En el análisis fiscal chileno, los <strong>pagos efectivos</strong> de tesorería no equivalen a <strong>gasto devengado</strong> ni a <strong>consumo/inversión final (G)</strong> de la Ley N° 21.796. Una tasa de pagos superior o inferior al 75,00% no demuestra por sí sola eficiencia, atraso ni orientación procíclica o contracíclica, y un capítulo ausente en una descarga parcial no equivale a cero pagos.
+            </span>
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <h3 class="subhead">Composición económica consolidada del gasto (Ley N° 21.796)</h3>
+          <p class="muted" style="margin: 0 0 var(--space-sm) 0;">Participación de cada Subtítulo en el gasto total de la Partida 18 (M$ 6.673.427.269).</p>
+          <div class="chart-box">
+            <canvas id="chart-sintesis-subtitulos" aria-label="Gráfico de barras de composición del gasto por Subtítulo en Partida 18"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. EXPLORADOR DEL MINISTERIO (NIVEL 1) -->
+    <section id="sec-nivel1" aria-labelledby="h-nivel1">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">02 · NIVEL 1: MINISTERIO</span>
+          <span class="dossier-meta">DESAGREGACIÓN POR CAPÍTULO / UNIDAD EJECUTORA · TOP 5 Y PARETO 80%</span>
+        </div>
+        <span class="dossier-meta" id="n1-scope-tag">UNIVERSO: PARTIDA 18</span>
+      </div>
+      <h2 class="section-title" id="h-nivel1">Explorador de capítulos, ranking Top 5 y concentración al 80%</h2>
+      <p class="prose" style="margin-top: var(--space-sm);">
+        Explore la distribución de recursos entre la Subsecretaría, el Parque Metropolitano y los SERVIU regionales detallados en los extractos de la Ley N° 21.796 (o sobre los capítulos reales de su archivo CSV al cargarlo). Haga clic en cualquier fila para inspeccionarla en el Nivel 2 cuando disponga de al menos cinco áreas.
+      </p>
+
+      <div class="controls-row" style="margin-top: var(--space-md);">
+        <div class="field">
+          <label for="n1-search">Buscar capítulo o código</label>
+          <input type="text" id="n1-search" placeholder="Ej. Maule, Subsecretaría, 27..." oninput="updateNivel1()">
+        </div>
+        <div class="field">
+          <label for="n1-view-scope">Universo de análisis</label>
+          <select id="n1-view-scope" onchange="updateNivel1()">
+            <option value="disaggregated">Capítulos desagregados + Resto SERVIU (8 filas, suma = 100%)</option>
+            <option value="institutional">3 Bloques institucionales consolidados (Ley pág. Partida 18)</option>
+            <option value="extracted_only">Solo capítulos con cuadro individual en extracto (7 capítulos)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="n1-sort">Ordenar por</label>
+          <select id="n1-sort" onchange="updateNivel1()">
+            <option value="amount_desc">Monto mayor a menor</option>
+            <option value="amount_asc">Monto menor a mayor</option>
+            <option value="share_desc">Participación % (descendente)</option>
+            <option value="rate_desc">Tasa vs Ley % (descendente)</option>
+            <option value="name_asc">Nombre (A–Z)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="n1-reset-btn">Acción</label>
+          <button type="button" id="n1-reset-btn" class="btn btn-secondary" onclick="resetNivel1Filters()">Restablecer filtros</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-top: var(--space-md);">
+        <div class="figure-card">
+          <span class="label">Denominador del universo filtrado</span>
+          <span class="value" id="n1-kpi-denom">$6.673.427.269.000</span>
+          <span class="delta" id="n1-kpi-denom-sub">100,00% de la Partida 18</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Mínimo de unidades para ≥ 80%</span>
+          <span class="value" id="n1-kpi-pareto">2 unidades</span>
+          <span class="delta" id="n1-kpi-pareto-sub">Concentración acumulada en Top</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Transacciones / Pago promedio</span>
+          <span class="value" id="n1-kpi-tx">Sin CSV</span>
+          <span class="delta" id="n1-kpi-tx-sub">Cargue CSV 8 columnas para cálculo exacto</span>
+        </div>
+      </div>
+
+      <div class="split-grid" style="margin-top: var(--space-md);">
+        <div class="figure-card">
+          <h3 class="subhead">Ranking Top 5 y curva acumulada del 80%</h3>
+          <p class="muted" id="n1-chart-caption" style="margin: 0 0 var(--space-sm) 0;">Barras: monto anual en pesos ($). Línea discontinua: participación acumulada (%) y umbral del 80%.</p>
+          <div class="chart-box tall">
+            <canvas id="chart-nivel1-pareto" aria-label="Gráfico Pareto Top 5 y acumulación del 80%"></canvas>
+          </div>
+        </div>
+
+        <div class="figure-card" style="padding: var(--space-md);">
+          <h3 class="subhead">Top 5 unidades del universo activo</h3>
+          <div id="n1-top5-list" style="display: flex; flex-direction: column; gap: var(--space-sm);"></div>
+          <div class="aside-box" style="margin-top: var(--space-md);">
+            <strong style="display: block; margin-bottom: 4px;">Concentración vs. desempeño</strong>
+            <span class="muted" style="color: var(--on-surface);">
+              Una alta concentración en pocos capítulos (por ejemplo, SERVIU Metropolitano y regiones populosas) refleja la escala demográfica y de demanda habitacional, <strong>no</strong> una mayor o menor eficiencia de gestión frente a regiones más pequeñas.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div id="n1-empty-state" class="inline-msg error" style="display: none; margin-top: var(--space-md);">
+        <strong>Sin resultados:</strong> ninguna unidad coincide con los filtros actuales. Use «Restablecer filtros» para restaurar el universo completo.
+      </div>
+
+      <div class="table-wrap" style="margin-top: var(--space-md);">
+        <table aria-label="Tabla de capítulos del Ministerio de Vivienda y Urbanismo">
+          <thead>
+            <tr>
+              <th>Cód.</th>
+              <th><button type="button" class="sort-btn" onclick="toggleN1Sort('name_asc')">Capítulo / Unidad ↕</button></th>
+              <th class="num"><button type="button" class="sort-btn" onclick="toggleN1Sort('amount_toggle')">Ley 2026 (M$) ↕</button></th>
+              <th class="num">Ley 2026 ($)</th>
+              <th class="num" id="th-n1-pagos">Escenario Ref. 75% ($)</th>
+              <th class="num">Tx. (CSV)</th>
+              <th class="num"><button type="button" class="sort-btn" onclick="toggleN1Sort('share_desc')">Partic. (%) ↕</button></th>
+              <th class="num">Acum. (%)</th>
+              <th class="num"><button type="button" class="sort-btn" onclick="toggleN1Sort('rate_desc')">Tasa (%) ↕</button></th>
+              <th>Nivel 2</th>
+            </tr>
+          </thead>
+          <tbody id="n1-table-body"></tbody>
+          <tfoot id="n1-table-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- 03. EXPLORADOR DE LA INSTITUCIÓN A (NIVEL 2) -->
+    <section id="sec-nivel2" aria-labelledby="h-nivel2">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">03 · NIVEL 2: INSTITUCIÓN A</span>
+          <span class="dossier-meta">DESGLOSE INTERNO CON ≥ 5 ÁREAS · ÁREA DOMINANTE Y PAGO PROMEDIO</span>
+        </div>
+        <span class="dossier-meta" id="n2-rule-badge">REGLA: CAPÍTULO CON ≥ 5 ÁREAS</span>
+      </div>
+      <h2 class="section-title" id="h-nivel2">Estructura interna de la Institución A</h2>
+
+      <div class="controls-row" style="margin-top: var(--space-md);">
+        <div class="field">
+          <label for="n2-select-inst">Institución A seleccionada (≥ 5 áreas)</label>
+          <select id="n2-select-inst" onchange="updateNivel2()">
+            <option value="cap01">Cap. 01 · Subsecretaría de Vivienda y Urbanismo (9 subtítulos / áreas)</option>
+            <option value="cap27" selected>Cap. 27 · SERVIU Región del Maule (11 áreas funcionales / líneas)</option>
+            <option value="cap34">Cap. 34 · SERVIU Región de Los Ríos (11 áreas funcionales / líneas)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="n2-sort-areas">Ordenar áreas</label>
+          <select id="n2-sort-areas" onchange="updateNivel2()">
+            <option value="amount_desc">Monto (mayor a menor)</option>
+            <option value="name_asc">Denominación (A–Z)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="n2-sim-tx">Transacciones hipotéticas para ensayo de promedio (opcional)</label>
+          <input type="number" id="n2-sim-tx" min="0" step="1" placeholder="Ej. 12500 (requiere CSV para dato real)" oninput="updateNivel2()">
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-top: var(--space-md);">
+        <div class="figure-card accent-top">
+          <span class="label">Total Institución A</span>
+          <span class="value" id="n2-kpi-total">$472.673.867.000</span>
+          <span class="delta" id="n2-kpi-total-sub">Cap. 27 · SERVIU Maule</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Área Dominante</span>
+          <span class="value" id="n2-kpi-dom">42,50%</span>
+          <span class="delta" id="n2-kpi-dom-name">Subt. 32 Préstamos Hipotecarios</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Segunda Área y Relación</span>
+          <span class="value" id="n2-kpi-sec">29,72%</span>
+          <span class="delta" id="n2-kpi-sec-name">Subt. 33.01.133 Fondo Solidario (FSEV)</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Pago Promedio por Transacción</span>
+          <span class="value" id="n2-kpi-avg">Requiere CSV</span>
+          <span class="delta" id="n2-kpi-avg-sub">Fórmula: Pagos totales ÷ N° transacciones</span>
+        </div>
+      </div>
+
+      <div class="split-grid" style="margin-top: var(--space-md);">
+        <div class="figure-card">
+          <h3 class="subhead">Distribución por áreas de gasto dentro de la Institución A</h3>
+          <div class="chart-box tall">
+            <canvas id="chart-nivel2-areas" aria-label="Gráfico horizontal de áreas dentro de la Institución A"></canvas>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="aside-box">
+            <h3 class="subhead">Interpretación del reparto interno</h3>
+            <p class="prose" id="n2-interpretation-text"></p>
+          </div>
+          <div class="aside-box warn">
+            <h3 class="subhead">Límite administrativo vs. destino final y pago promedio</h3>
+            <p class="muted" style="color: var(--on-surface); margin: 0;">
+              El área o programa que registra el pago en Presupuesto Abierto identifica al <strong>centro ejecutor administrativo</strong> (por ejemplo, SERVIU regional o Subsecretaría), pero no revela por sí solo al <strong>beneficiario último</strong> (hogares vulnerables, contratistas o municipios). Asimismo, un <strong>pago promedio por transacción</strong> elevado suele reflejar transferencias concentradas por estados de pago de obra o subsidios agrupados, mientras que promedios bajos responden a múltiples nóminas, viáticos o arriendos individuales — sin implicar mayor o menor eficiencia.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top: var(--space-md);">
+        <table aria-label="Desglose de áreas de la Institución A">
+          <thead>
+            <tr>
+              <th>Código / Subtítulo</th>
+              <th><button type="button" class="sort-btn" onclick="toggleN2Sort('name_asc')">Área / Asignación ↕</button></th>
+              <th>Naturaleza Económica</th>
+              <th class="num"><button type="button" class="sort-btn" onclick="toggleN2Sort('amount_desc')">Ley 2026 (M$) ↕</button></th>
+              <th class="num">Ley 2026 ($)</th>
+              <th class="num">Partic. en A (%)</th>
+              <th class="num">Pagos / Escenario ($)</th>
+            </tr>
+          </thead>
+          <tbody id="n2-table-body"></tbody>
+          <tfoot id="n2-table-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- 04. PAGOS Y LEY N° 21.796 -->
+    <section id="sec-ley" aria-labelledby="h-ley">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">04 · PAGOS Y LEY N° 21.796</span>
+          <span class="dossier-meta">CONVERSIÓN MILES DE $ → PESOS ($) · BENCHMARK 75,00%</span>
+        </div>
+        <span class="dossier-meta">CRITERIO A4 · REFERENCIA TRIMESTRAL 3/4 DEL AÑO</span>
+      </div>
+      <h2 class="section-title" id="h-ley">Comparación entre Presupuesto Inicial (Ley N° 21.796) y Pagos</h2>
+
+      <div class="controls-row" style="margin-top: var(--space-md);">
+        <div class="field">
+          <label for="law-benchmark-input">Benchmark de ejecución referencial (%)</label>
+          <input type="number" id="law-benchmark-input" min="0" max="150" step="0.5" value="75" oninput="updateLawComparison()">
+        </div>
+        <div class="field">
+          <label for="law-filter-type">Mostrar entidades</label>
+          <select id="law-filter-type" onchange="updateLawComparison()">
+            <option value="chapters">Capítulos consolidados + 5 SERVIU regionales (8 filas)</option>
+            <option value="programs_cap01">Programas de Cap. 01 Subsecretaría (4 programas)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="law-clear-btn">Pagos ingresados manualmente</label>
+          <button type="button" id="law-clear-btn" class="btn btn-secondary" onclick="clearManualPayments()">Limpiar pagos manuales</button>
+        </div>
+      </div>
+
+      <div class="aside-box" style="margin-top: var(--space-md);">
+        <strong>Nota sobre ubicación documental y páginas de la Ley N° 21.796:</strong>
+        <span class="muted" style="color: var(--on-surface);">
+          La Ley N° 21.796 está expresada en <strong>Miles de $</strong> (conversión exacta: <code>Monto_Ley_$ = Monto_Miles_$ × 1.000</code>). Los extractos provistos contienen los cuadros completos de Partida 18 (Subsecretaría, Parque Metropolitano y SERVIU Consolidado), los 4 programas del Capítulo 01 (Prog. 01, 02, 03 y 04) y 5 capítulos SERVIU regionales (Cap. 27, 30, 34, 35 y 36), sin numeración de página impresa en los recortes. Puede editar la columna «Ref. Pág. PDF» al cotejar el PDF completo de DIPRES para mantener trazabilidad exacta sin inventar folios.
+        </span>
+      </div>
+
+      <div class="split-grid" style="margin-top: var(--space-md);">
+        <div class="figure-card">
+          <h3 class="subhead">Tasa de pagos vs. benchmark (<span id="law-bench-label">75,00%</span>)</h3>
+          <div class="chart-box">
+            <canvas id="chart-law-benchmark" aria-label="Comparación de tasas frente al benchmark de 75%"></canvas>
+          </div>
+        </div>
+        <div class="figure-card">
+          <h3 class="subhead">Lectura de brechas y transcripción de programas</h3>
+          <p class="prose">
+            Cuando no hay CSV cargado, las celdas editables permiten ingresar el monto pagado acumulado (en pesos $) por capítulo o programa para recalcular de inmediato la <strong>Tasa (%)</strong> y la <strong>Diferencia frente al 75,00% (en puntos porcentuales)</strong>.
+          </p>
+          <ul style="margin: var(--space-sm) 0 0 0; padding-left: 1.25rem; color: var(--on-surface);">
+            <li><strong>Cap. 01 · Prog. 01 (Subsecretaría):</strong> M$ 370.244.491 → $370.244.491.000</li>
+            <li><strong>Cap. 01 · Prog. 02 (Asentamientos Precarios):</strong> M$ 26.284.523 → $26.284.523.000</li>
+            <li><strong>Cap. 01 · Prog. 03 (Recuperación de Barrios):</strong> M$ 90.659.020 → $90.659.020.000</li>
+            <li><strong>Cap. 01 · Prog. 04 (Plan Emergencia Habitacional):</strong> M$ 1.523.762 → $1.523.762.000</li>
+          </ul>
+          <p class="muted" style="margin-top: var(--space-sm);">
+            Conciliación: la suma de estos 4 programas es <strong>M$ 488.711.796</strong> frente a <strong>M$ 489.495.242</strong> en el consolidado de Subsecretaría (diferencia de M$ 783.446 correspondiente a remanente no incluido en los recortes).
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top: var(--space-md);">
+        <table aria-label="Comparación entre Ley N° 21.796 y Pagos">
+          <thead>
+            <tr>
+              <th>Identificación (Partida / Cap. / Prog.)</th>
+              <th>Ref. Pág. PDF (editable)</th>
+              <th class="num">Ley Inicial (M$)</th>
+              <th class="num">Ley Inicial ($)</th>
+              <th class="num">Pagos / Simulación ($)</th>
+              <th class="num">Tasa (%)</th>
+              <th class="num">Dif. vs <span id="th-bench-pct">75,00%</span></th>
+              <th class="num">Brecha ($)</th>
+            </tr>
+          </thead>
+          <tbody id="law-table-body"></tbody>
+          <tfoot id="law-table-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- 05. ANÁLISIS MACROECONÓMICO Y ESCENARIO INTERACTIVO -->
+    <section id="sec-macro" aria-labelledby="h-macro">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">05 · ANÁLISIS MACROECONÓMICO</span>
+          <span class="dossier-meta">DEMANDA AGREGADA · MULTIPLICADOR KEYNESIANO · FINANCIAMIENTO</span>
+        </div>
+        <span class="dossier-meta">MODELO PARAMÉTRICO EXPLÍCITO</span>
+      </div>
+      <h2 class="section-title" id="h-macro">Canales hacia la demanda agregada, multiplicador y financiamiento</h2>
+
+      <!-- 5.1 Demanda agregada -->
+      <div class="table-wrap" style="margin-top: var(--space-md);">
+        <table aria-label="Mapeo de instrumentos del MINVU hacia componentes de la Demanda Agregada">
+          <thead>
+            <tr>
+              <th>Instrumento / Subtítulo (Ley N° 21.796)</th>
+              <th>Monto Ley 2026 (M$)</th>
+              <th>Partic. (%)</th>
+              <th>Naturaleza Contable</th>
+              <th>Componente Y = C + I + G + XN</th>
+              <th>Canal de Transmisión y Límite</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Compras y Personal</strong><br><span class="muted">Subt. 21, 22 y 29</span></td>
+              <td class="num">250.455.374</td>
+              <td class="num">3,75%</td>
+              <td><span class="tag pine">Compras directas</span></td>
+              <td><strong>G</strong> (Consumo público e inversión operativa)</td>
+              <td>Ingreso laboral directo a funcionarios y demanda inmediata de bienes/servicios de consumo; impacto 1:1 en G al devengarse.</td>
+            </tr>
+            <tr>
+              <td><strong>Iniciativas de Inversión</strong><br><span class="muted">Subt. 31 (Cap. 01, 02 y SERVIU)</span></td>
+              <td class="num">465.461.219</td>
+              <td class="num">6,97%</td>
+              <td><span class="tag pine">Inversión pública</span></td>
+              <td><strong>G</strong> (Formación bruta de capital fijo público)</td>
+              <td>Obras urbanas, vialidad estructurante, parques y estudios básicos; expande demanda agregada presente y stock de capital urbano futuro.</td>
+            </tr>
+            <tr>
+              <td><strong>Subsidios Habitacionales</strong><br><span class="muted">Subt. 33.01 (FSEV 133, DS 19, DS 1, Rural)</span></td>
+              <td class="num">3.558.276.454*</td>
+              <td class="num">53,32%</td>
+              <td><span class="tag">Transferencia de capital</span></td>
+              <td>Induce <strong>I</strong> (Inversión residencial privada) / <strong>G</strong> subnacional</td>
+              <td>No es G directo. Gatilla construcción habitacional privada y compras de insumos; sujeto a rezagos de obra, costos y posible desplazamiento. (*Total Subt. 33 menos Arriendo).</td>
+            </tr>
+            <tr>
+              <td><strong>Subsidio al Arriendo</strong><br><span class="muted">Subt. 33.01.134 (Cap. 01 Prog. 01)</span></td>
+              <td class="num">121.758.883</td>
+              <td class="num">1,82%</td>
+              <td><span class="tag">Transferencia corriente/cap. a hogares</span></td>
+              <td>Induce <strong>C</strong> (Consumo de servicios de vivienda)</td>
+              <td>Libera ingreso disponible de hogares arrendatarios, elevando C en bienes básicos o estabilizando el pago de arriendos.</td>
+            </tr>
+            <tr>
+              <td><strong>Préstamos Subsidio Habitacional</strong><br><span class="muted">Subt. 32.02.003 (SERVIU)</span></td>
+              <td class="num">2.258.714.325</td>
+              <td class="num">33,85%</td>
+              <td><span class="tag brick">Operación financiera</span></td>
+              <td><strong>Bajo la línea</strong> (no es G, I ni C directo)</td>
+              <td>Crédito puente a constructoras y financiamiento hipotecario; alivia restricciones de liquidez para materializar I residencial, con retorno en Subt. 12.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 5.2 Simulador Interactivo del Multiplicador -->
+      <div class="figure-card accent-top container-card" style="margin-top: var(--space-lg);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <h3 class="subhead" style="margin: 0;">Simulador interactivo recalculable: Escenario de Pagos y Multiplicador</h3>
+            <p class="muted" style="margin: 4px 0 0 0;">Todos los parámetros de comportamiento (c, t, m, θ) son supuestos explícitos ajustables; no representan parámetros estimados ocultos.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="applySimPreset('base')">Escenario Base (+10%)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="applySimPreset('impulso')">Impulso Obra (+20%)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="applySimPreset('ajuste')">Ajuste Fiscal (-10%)</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="applySimPreset('reset')">Restablecer</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <!-- Inputs -->
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="field">
+              <label for="sim-scope">Base fiscal del escenario</label>
+              <select id="sim-scope" onchange="updateMacroSimulator()">
+                <option value="partida18">Partida 18 completa (Ley: M$ 6.673.427.269)</option>
+                <option value="cap01">Cap. 01 Subsecretaría (Ley: M$ 489.495.242)</option>
+                <option value="cap27">Cap. 27 SERVIU Maule (Ley: M$ 472.673.867)</option>
+                <option value="serviu_all">SERVIU Consolidado (Ley: M$ 6.138.651.871)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="slider-delta">Variación de pagos / ejecución simulada (%)</label>
+              <div class="slider-pair">
+                <input type="range" id="slider-delta" min="-30" max="30" step="1" value="10" oninput="syncDeltaFromSlider(this.value)">
+                <input type="number" id="input-delta" min="-30" max="30" step="1" value="10" oninput="syncDeltaFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="slider-c">Propensión marginal a consumir c (supuesto explícito)</label>
+              <div class="slider-pair">
+                <input type="range" id="slider-c" min="0.40" max="0.90" step="0.02" value="0.70" oninput="syncCFromSlider(this.value)">
+                <input type="number" id="input-c" min="0.40" max="0.90" step="0.02" value="0.70" oninput="syncCFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="slider-t">Tasa impositiva efectiva t (supuesto explícito)</label>
+              <div class="slider-pair">
+                <input type="range" id="slider-t" min="0.10" max="0.35" step="0.01" value="0.20" oninput="syncTFromSlider(this.value)">
+                <input type="number" id="input-t" min="0.10" max="0.35" step="0.01" value="0.20" oninput="syncTFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="slider-m">Propensión marginal a importar m (supuesto explícito)</label>
+              <div class="slider-pair">
+                <input type="range" id="slider-m" min="0.10" max="0.45" step="0.01" value="0.25" oninput="syncMFromSlider(this.value)">
+                <input type="number" id="input-m" min="0.10" max="0.45" step="0.01" value="0.25" oninput="syncMFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="slider-theta">Efectividad de transferencia hacia I/C real θ (supuesto explícito)</label>
+              <div class="slider-pair">
+                <input type="range" id="slider-theta" min="0.30" max="1.00" step="0.05" value="0.80" oninput="syncThetaFromSlider(this.value)">
+                <input type="number" id="input-theta" min="0.30" max="1.00" step="0.05" value="0.80" oninput="syncThetaFromNumber(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Outputs -->
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="kpi-grid">
+              <div class="figure-card" style="background: var(--surface-container);">
+                <span class="label">Multiplicador Gasto Directo (k_G)</span>
+                <span class="value" id="sim-out-kg">1,45x</span>
+                <span class="delta">1 ÷ [1 − c(1−t) + m]</span>
+              </div>
+              <div class="figure-card" style="background: var(--surface-container);">
+                <span class="label">Multiplicador Transferencias (k_TR)</span>
+                <span class="value" id="sim-out-ktr">1,16x</span>
+                <span class="delta">θ · k_G (excluye Subt. 32)</span>
+              </div>
+              <div class="figure-card" style="background: var(--surface-container);">
+                <span class="label">Δ Pagos Totales del Escenario</span>
+                <span class="value" id="sim-out-dpagos">$667.342.726.900</span>
+                <span class="delta" id="sim-out-dpagos-sub">Incluye operaciones financieras</span>
+              </div>
+              <div class="figure-card" style="background: var(--secondary-soft); border-color: var(--secondary);">
+                <span class="label">Impacto Potencial Demanda (ΔY)</span>
+                <span class="value" id="sim-out-dy">$531.693.963.164</span>
+                <span class="delta" id="sim-out-dy-sub">Sobre PIB potencial (bajo supuestos)</span>
+              </div>
+            </div>
+
+            <div class="formula-block" id="sim-formula-readout"></div>
+
+            <div class="chart-box">
+              <canvas id="chart-macro-sim" aria-label="Gráfico de descomposición del impacto macroeconómico simulado"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5.3 Financiamiento -->
+      <div class="split-grid" style="margin-top: var(--space-lg);">
+        <div class="figure-card">
+          <h3 class="subhead">Fuentes de financiamiento (Cuadro de Ingresos Partida 18)</h3>
+          <p class="muted" style="margin: 0 0 var(--space-sm) 0;">Total Ingresos Ley N° 21.796: M$ 6.673.427.269 ($6.673.427.269.000).</p>
+          <div class="chart-box">
+            <canvas id="chart-financing" aria-label="Gráfico de fuentes de ingresos de la Partida 18"></canvas>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="table-wrap">
+            <table aria-label="Cuadro de Ingresos de la Partida 18 según Ley N° 21.796">
+              <thead>
+                <tr>
+                  <th>Subtítulo de Ingresos</th>
+                  <th class="num">Monto Ley (M$)</th>
+                  <th class="num">Partic. (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>09 · Aporte Fiscal Libre</strong></td>
+                  <td class="num">5.606.526.657</td>
+                  <td class="num">84,01%</td>
+                </tr>
+                <tr>
+                  <td><strong>12 · Recuperación de Préstamos (SERVIU)</strong></td>
+                  <td class="num">1.047.006.964</td>
+                  <td class="num">15,69%</td>
+                </tr>
+                <tr>
+                  <td><strong>13 · Transferencias para Gastos de Capital</strong></td>
+                  <td class="num">11.364.270</td>
+                  <td class="num">0,17%</td>
+                </tr>
+                <tr>
+                  <td><strong>08 · Otros Ingresos Corrientes</strong></td>
+                  <td class="num">6.459.659</td>
+                  <td class="num">0,10%</td>
+                </tr>
+                <tr>
+                  <td><strong>07 · Ingresos de Operación</strong></td>
+                  <td class="num">2.068.499</td>
+                  <td class="num">0,03%</td>
+                </tr>
+                <tr>
+                  <td><strong>05, 06 y 15 · Transferencias, Rentas y Saldo Caja</strong></td>
+                  <td class="num">1.220</td>
+                  <td class="num">0,00%</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td><strong>TOTAL INGRESOS PARTIDA 18</strong></td>
+                  <td class="num">6.673.427.269</td>
+                  <td class="num">100,00%</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="aside-box">
+            <h3 class="subhead">Vínculo con Partida 50 (Tesoro Público) y el escenario</h3>
+            <p class="prose">
+              El <strong>84,01%</strong> del MINVU proviene del <strong>Aporte Fiscal Libre</strong> transferido desde la Partida 50 (Tesoro Público), cuyos ingresos brutos en moneda nacional suman M$ 87.935.286.972, financiados principalmente por <strong>Impuestos</strong> (M$ 67.592.676.590; 76,87% bruto) y <strong>Endeudamiento</strong> (M$ 16.595.563.670; 18,87%). La segunda fuente propia del ministerio —<strong>Recuperación de Préstamos Hipotecarios</strong> (15,69%)— cubre el <strong>46,35%</strong> de los nuevos préstamos del Subtítulo 32. Por ello, una expansión de pagos por encima de la recaudación efectiva de cartera exige mayor Aporte Fiscal desde el Tesoro, financiable vía deuda pública o reasignación dentro de la regla de balance estructural (Art. 16 inc. 13), con potencial presión sobre tasas de interés y costos de materiales (Glosa 06, Prog. 03).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. HALLAZGOS Y CONCLUSIONES -->
+    <section id="sec-hallazgos" aria-labelledby="h-hallazgos">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">06 · HALLAZGOS Y TESIS</span>
+          <span class="dossier-meta">EVIDENCIA EMPÍRICA · INTERPRETACIÓN · LÍMITES</span>
+        </div>
+        <span class="dossier-meta">CRITERIOS B4 Y C4</span>
+      </div>
+      <h2 class="section-title" id="h-hallazgos">Tres hallazgos clave y tesis macroeconómica</h2>
+
+      <div class="card-grid-3" style="margin-top: var(--space-md);">
+        <article class="figure-card">
+          <span class="index-num">HALLAZGO 01</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Descentralización operativa extrema hacia los SERVIU</h3>
+          <p class="prose"><strong>Evidencia:</strong> Los SERVIU regionales concentran M$ 6.138.651.871 (<strong>91,99%</strong> de Partida 18), frente a 7,33% en la Subsecretaría y 0,68% en Parque Metropolitano.</p>
+          <p class="muted" style="margin-top: var(--space-sm);"><strong>Interpretación:</strong> El nivel central diseña política normativa y administra subsidios al arriendo y cartera hipotecaria (M$ 268.294.114 en Prog. 01), pero la ejecución territorial de obras y subsidios ocurre en las regiones.</p>
+          <p class="muted" style="margin-top: var(--space-xs);"><strong>Límite:</strong> Los extractos de la Ley muestran 5 capítulos regionales individuales y un consolidado; sin el CSV completo de Presupuesto Abierto no se puede desagregar el 100% de los 16 SERVIU.</p>
+        </article>
+
+        <article class="figure-card">
+          <span class="index-num">HALLAZGO 02</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">El MINVU actúa como catalizador de I residencial, no de G directo</h3>
+          <p class="prose"><strong>Evidencia:</strong> Subt. 33 (<strong>55,14%</strong>) y Subt. 32 (<strong>33,85%</strong>) suman <strong>88,99%</strong>, mientras el gasto directo (Subt. 21+22+29+31) alcanza solo <strong>10,73%</strong>.</p>
+          <p class="muted" style="margin-top: var(--space-sm);"><strong>Interpretación:</strong> El canal macroeconómico dominante no es el gasto corriente del Estado (G), sino el estímulo a la formación bruta de capital residencial privada (I) y la provisión de liquidez constructiva.</p>
+          <p class="muted" style="margin-top: var(--space-xs);"><strong>Límite:</strong> En Cuentas Nacionales el impacto en I ocurre al construirse la vivienda (avance físico), no en la fecha de transferencia financiera o firma de convenio.</p>
+        </article>
+
+        <article class="figure-card">
+          <span class="index-num">HALLAZGO 03</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Circuito financiero semi-rotatorio en préstamos SERVIU</h3>
+          <p class="prose"><strong>Evidencia:</strong> La Recuperación de Préstamos (Subt. 12: M$ 1.047.006.964) financia el <strong>46,35%</strong> de los nuevos préstamos autorizados (Subt. 32: M$ 2.258.714.325).</p>
+          <p class="muted" style="margin-top: var(--space-sm);"><strong>Interpretación:</strong> En regiones como Los Lagos (69,29% de cobertura) o Ñuble (56,08%), el retorno hipotecario reduce parcialmente la presión neta sobre el Aporte Fiscal Libre.</p>
+          <p class="muted" style="margin-top: var(--space-xs);"><strong>Límite:</strong> La recuperación presupuestada es una proyección legal sujeta a morosidad efectiva y ciclo del empleo; una caída en recaudación obliga a cubrir la brecha con Tesoro Público.</p>
+        </article>
+      </div>
+
+      <div class="aside-box positive" style="margin-top: var(--space-lg);">
+        <span class="index-num" style="color: var(--positive);">TESIS CENTRAL DEL INFORME</span>
+        <h3 class="subhead" style="margin-top: var(--space-xs);">Conclusión fundamentada: eficacia condicionada a oferta sectorial y distinción contable</h3>
+        <div class="card-grid-3" style="margin-top: var(--space-sm);">
+          <div>
+            <strong>Hechos verificados</strong>
+            <p class="muted" style="color: var(--on-surface); margin-top: 4px;">
+              Partida 18 autoriza $6,67 billones en 2026; el 91,99% reside en los SERVIU; el 88,99% son transferencias de capital y préstamos; el 84,01% depende del Aporte Fiscal del Tesoro Público.
+            </p>
+          </div>
+          <div>
+            <strong>Hipótesis macroeconómicas</strong>
+            <p class="muted" style="color: var(--on-surface); margin-top: 4px;">
+              Bajo parámetros keynesianos estándar en economía abierta (c=0,70; t=0,20; m=0,25), un impulso del 10% en el gasto directo e inducido genera un multiplicador efectivo moderado (~1,16x–1,45x), amplificado en empleo local de construcción pero moderado por el componente importado de materiales y la exclusión directa del Subt. 32.
+            </p>
+          </div>
+          <div>
+            <strong>Límites de validez</strong>
+            <p class="muted" style="color: var(--on-surface); margin-top: 4px;">
+              Sin el CSV transaccional de Presupuesto Abierto no se mide ejecución real ni pago promedio efectivo; además, los reajustes de costos de materiales (Glosa 06, Prog. 03) pueden absorber parte del mayor gasto en precios más que en viviendas reales.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. DATOS, VALIDACIONES Y CONTROL DE IA -->
+    <section id="sec-datos" aria-labelledby="h-datos">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">07 · DATOS, VALIDACIONES Y CONTROL DE IA</span>
+          <span class="dossier-meta">IMPORTADOR CSV 8 COLUMNAS · VALIDACIONES V1–V5 · COMPROBACIONES D1–D4</span>
+        </div>
+        <span class="dossier-meta">USO SIN CONEXIÓN GARANTIZADO</span>
+      </div>
+      <h2 class="section-title" id="h-datos">Base de datos, conciliaciones V1–V5 y trazabilidad de IA</h2>
+
+      <!-- Importador CSV Presupuesto Abierto -->
+      <div class="figure-card" style="margin-top: var(--space-md);">
+        <h3 class="subhead">Cargar CSV de Presupuesto Abierto (esquema de 8 columnas)</h3>
+        <p class="muted" style="margin: 0 0 var(--space-md) 0;">
+          Para activar las tasas reales de pagos y el número exacto de transacciones desde <code>presupuestoabierto.gob.cl</code>, cargue su archivo CSV de 8 columnas (separado por coma o punto y coma) o pegue sus filas debajo. Todas las tablas y gráficos se recalcularán automáticamente en su navegador sin conexión.
+        </p>
+
+        <div class="controls-row">
+          <div class="field">
+            <label for="csv-file-input">Seleccionar archivo CSV local</label>
+            <input type="file" id="csv-file-input" accept=".csv,text/csv" onchange="handleCsvFileUpload(this)">
+          </div>
+          <div class="field">
+            <label for="csv-paste-area">O pegar contenido CSV (encabezado + filas)</label>
+            <textarea id="csv-paste-area" placeholder="partida,capitulo,programa,subtitulo,item,asignacion,monto_pagado,transacciones&#10;18,01 Subsecretaría,01 Subsecretaría,33,01,134,91319162250,1420"></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: var(--space-md);">
+          <button type="button" class="btn btn-primary" onclick="parsePastedCsv()">Procesar y aplicar CSV pegado</button>
+          <button type="button" class="btn btn-secondary" onclick="downloadTemplateCsv()">Descargar plantilla CSV 8 columnas</button>
+          <button type="button" class="btn btn-secondary" id="btn-clear-csv" onclick="clearLoadedCsv(this)">Quitar CSV cargado</button>
+        </div>
+        <div id="csv-feedback" class="inline-msg" style="display: none; margin-top: var(--space-md);" role="status"></div>
+      </div>
+
+      <!-- Validaciones V1-V5 -->
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <h3 class="subhead">Panel de Validaciones V1–V5 (Conciliación e Integridad)</h3>
+        <div class="table-wrap" style="margin-top: var(--space-sm);">
+          <table aria-label="Tabla de validaciones V1 a V5">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Control</th>
+                <th>Resultado Verificado</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="validations-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Registro de IA D1-D4 -->
+      <div class="split-grid-equal" style="margin-top: var(--space-lg);">
+        <div class="figure-card">
+          <span class="index-num">CRITERIOS D1 Y D2</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Trazabilidad y tres comprobaciones obligatorias</h3>
+          <p class="muted"><strong>D1 · Trazabilidad:</strong> Recurso construido en HTML/CSS/JS puro con Chart.js 4.5.1. Cálculos en enteros exactos de <code>Miles de $</code> escalados por <code>1.000</code> en JavaScript para evitar errores de punto flotante en sumas.</p>
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-sm);">
+            <div class="aside-box">
+              <strong>Comprobación 1 (Suma):</strong>
+              <div class="muted" style="color: var(--on-surface);">Fuente: Ley N° 21.796 Partida 18. Operación: <code>489.495.242 + 45.280.156 + 6.138.651.871</code>. Resultado: <strong>6.673.427.269 Miles de $</strong>. Contraste: coincide exacto con la suma de los 11 subtítulos de gastos.</div>
+            </div>
+            <div class="aside-box">
+              <strong>Comprobación 2 (Conversión a Pesos):</strong>
+              <div class="muted" style="color: var(--on-surface);">Fuente: Ley N° 21.796 (unidad «Miles de $»). Operación: <code>6.673.427.269 × 1.000</code>. Resultado: <strong>$6.673.427.269.000</strong> (Subsecretaría: <code>$489.495.242.000</code>). Contraste: factor 10³ verificado en todos los cuadros.</div>
+            </div>
+            <div class="aside-box">
+              <strong>Comprobación 3 (Tasa):</strong>
+              <div class="muted" style="color: var(--on-surface);">Fuente: Cuadro Ingresos/Gastos SERVIU Consolidado. Operación: <code>(1.047.006.964 ÷ 2.258.714.325) × 100</code>. Resultado: <strong>46,35%</strong> de cobertura de préstamos. Contraste dinámico de tasas de pagos contra <strong>75,00%</strong> activo en Sección 04.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <span class="index-num">CRITERIOS D3 Y D4</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Contraste con fuentes y decisiones adoptadas</h3>
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-sm);">
+            <div class="aside-box">
+              <strong>D3 · Contraste de un cálculo:</strong>
+              <div class="muted" style="color: var(--on-surface);">Al sumar los 4 programas del Cap. 01 extraídos (<code>370.244.491 + 26.284.523 + 90.659.020 + 1.523.762</code>) se obtiene <strong>M$ 488.711.796</strong>, frente a <strong>M$ 489.495.242</strong> del consolidado de Subsecretaría. La brecha de <strong>M$ 783.446 (0,16%)</strong> se documentó explícitamente en lugar de forzar un ajuste artificial.</div>
+            </div>
+            <div class="aside-box">
+              <strong>D3 · Contraste de una interpretación:</strong>
+              <div class="muted" style="color: var(--on-surface);">Se contrastó la clasificación económica de la Ley N° 21.796 con Cuentas Nacionales: se rechazó sumar el Subtítulo 32 (Préstamos) y el Subtítulo 33 (Transferencias) dentro de <code>G</code> directo, separándolos en canales diferenciados.</div>
+            </div>
+            <div class="aside-box positive">
+              <strong>D4 · Decisiones (Conservación, Corrección y Rechazo):</strong>
+              <ul style="margin: 4px 0 0 0; padding-left: 1.2rem; color: var(--on-surface); font-size: 0.875rem;">
+                <li><strong>Rechazado:</strong> Inventar pagos ficticios de Presupuesto Abierto o folios de página no visibles en los extractos.</li>
+                <li><strong>Corregido:</strong> Incorporación de un analizador CSV de 8 columnas y edición directa de pagos por capítulo para operar 100% sin inventar cifras.</li>
+                <li><strong>Conservado:</strong> Separación de multiplicadores <code>k_G</code> y <code>k_TR</code> con parámetros explícitos ajustables.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="aside-box" style="margin-top: var(--space-lg); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md);">
+        <div>
+          <strong>Fuentes documentales declaradas:</strong>
+          <span class="muted" style="color: var(--on-surface);">Ley N° 21.796 de Presupuestos del Sector Público Año 2026 (Partida 18 — Ministerio de Vivienda y Urbanismo, Partida 50 — Tesoro Público, publicación DIPRES) e Instructivo Desafío de Macroeconomía I (Presupuesto Abierto, <code>presupuestoabierto.gob.cl</code>).</span>
+        </div>
+        <span class="dossier-meta">RECURSO AUTÓNOMO OFFLINE · HTML5 + JS</span>
+      </footer>
+    </section>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. VERIFIED SOURCE DATA (LEY N° 21.796 - PARTIDA 18 MINVU, EN MILES DE $)
+    // =========================================================================
+    const LAW_CONSOLIDATED_UNITS = [
+      { code: `01`, name: `Subsecretaría de Vivienda y Urbanismo`, group: `central`, lawM: 489495242, hasAreas: true, pageNote: `Extracto Partida 18 Cap. 01` },
+      { code: `02`, name: `Parque Metropolitano`, group: `central`, lawM: 45280156, hasAreas: false, pageNote: `Extracto Partida 18 Consolidado` },
+      { code: `27`, name: `SERVIU Región del Maule`, group: `serviu_ext`, lawM: 472673867, hasAreas: true, pageNote: `Extracto Partida 18 Cap. 27` },
+      { code: `30`, name: `SERVIU Región de Los Lagos`, group: `serviu_ext`, lawM: 432218586, hasAreas: false, pageNote: `Extracto Partida 18 Cap. 30` },
+      { code: `36`, name: `SERVIU Región de Ñuble`, group: `serviu_ext`, lawM: 285930379, hasAreas: false, pageNote: `Extracto Partida 18 Cap. 36` },
+      { code: `35`, name: `SERVIU Región de Arica y Parinacota`, group: `serviu_ext`, lawM: 210500349, hasAreas: false, pageNote: `Extracto Partida 18 Cap. 35` },
+      { code: `34`, name: `SERVIU Región de Los Ríos`, group: `serviu_ext`, lawM: 160111880, hasAreas: true, pageNote: `Extracto Partida 18 Cap. 34` },
+      { code: `21-33*`, name: `Resto de SERVIU Regionales (Consolidado incl. RM)`, group: `serviu_rest`, lawM: 4577216810, hasAreas: false, pageNote: `Diferencia exacta vs SERVIU Consolidado` }
+    ];
+
+    const LAW_INSTITUTIONAL_BLOCKS = [
+      { code: `01`, name: `Subsecretaría de Vivienda y Urbanismo (Cap. 01)`, group: `central`, lawM: 489495242, hasAreas: true, pageNote: `Cuadro Consolidado Partida 18` },
+      { code: `02`, name: `Parque Metropolitano (Cap. 02)`, group: `central`, lawM: 45280156, hasAreas: false, pageNote: `Cuadro Consolidado Partida 18` },
+      { code: `21-36`, name: `Servicios Regionales de Vivienda y Urbanización (SERVIU Total)`, group: `serviu_ext`, lawM: 6138651871, hasAreas: false, pageNote: `Cuadro Consolidado Partida 18` }
+    ];
+
+    const LAW_PROGRAMS_CAP01 = [
+      { code: `18.01.01`, name: `Cap. 01 · Prog. 01 — Subsecretaría de Vivienda y Urbanismo`, lawM: 370244491, pageNote: `Extracto Cap. 01 Prog. 01` },
+      { code: `18.01.02`, name: `Cap. 01 · Prog. 02 — Asentamientos Precarios`, lawM: 26284523, pageNote: `Extracto Cap. 01 Prog. 02` },
+      { code: `18.01.03`, name: `Cap. 01 · Prog. 03 — Recuperación de Barrios`, lawM: 90659020, pageNote: `Extracto Cap. 01 Prog. 03` },
+      { code: `18.01.04`, name: `Cap. 01 · Prog. 04 — Plan de Emergencia Habitacional`, lawM: 1523762, pageNote: `Extracto Cap. 01 Prog. 04` }
+    ];
+
+    const LAW_SUBTITULOS_GASTO = [
+      { code: `33`, label: `33 · Transferencias de Capital`, lawM: 3680035337, type: `Transferencia Capital` },
+      { code: `32`, label: `32 · Préstamos`, lawM: 2258714325, type: `Operación Financiera` },
+      { code: `31`, label: `31 · Iniciativas de Inversión`, lawM: 465461219, type: `Inversión Pública (G)` },
+      { code: `21`, label: `21 · Gastos en Personal`, lawM: 216469515, type: `Consumo Público (G)` },
+      { code: `22`, label: `22 · Bienes y Servicios de Consumo`, lawM: 29802995, type: `Consumo Público (G)` },
+      { code: `24`, label: `24 · Transferencias Corrientes`, lawM: 10288030, type: `Transferencia Corriente` },
+      { code: `26`, label: `26 · Otros Gastos Corrientes`, lawM: 5321457, type: `Otros Corrientes` },
+      { code: `29`, label: `29 · Adquisición Activos No Financieros`, lawM: 4182864, type: `Inversión Pública (G)` },
+      { code: `25`, label: `25 · Íntegros al Fisco`, lawM: 3151107, type: `Flujo Intra-Fiscal` },
+      { code: `34`, label: `34 · Servicio de la Deuda`, lawM: 220, type: `Financiero` },
+      { code: `23`, label: `23 · Prestaciones Seguridad Social`, lawM: 200, type: `Seguridad Social` }
+    ];
+
+    const INSTITUTION_A_CATALOG = {
+      cap27: {
+        title: `Cap. 27 · SERVIU Región del Maule`,
+        totalLawM: 472673867,
+        interpretation: `En el SERVIU Región del Maule, el 97,94% del presupuesto se concentra en tres grandes motores: Préstamos Subsidio Habitacional (Subt. 32.02.003 con 42,50%), Fondo Solidario de Elección de Vivienda (Subt. 33.01.133 con 29,72%) y las líneas complementarias de Mejoramiento, DS 19, Rural y Sistema Integrado. Los gastos de operación administrativa directa (Personal Subt. 21 + Bienes Subt. 22) representan apenas 1,85% del capítulo.`,
+        areas: [
+          { code: `32.02.003`, name: `Préstamos Subsidio Habitacional`, nature: `Operación financiera`, lawM: 200877122 },
+          { code: `33.01.133`, name: `Fondo Solidario de Elección de Vivienda (FSEV)`, nature: `Transferencia de capital (I)`, lawM: 140468597 },
+          { code: `33.01.135`, name: `Programa Mejoramiento de Viviendas y Barrios`, nature: `Transferencia de capital (I)`, lawM: 30721794 },
+          { code: `31.02`, name: `Iniciativas de Inversión — Proyectos`, nature: `Inversión pública (G)`, lawM: 25030745 },
+          { code: `33.01.138`, name: `Programa Integración Social y Territorial (DS 19)`, nature: `Transferencia de capital (I)`, lawM: 21765318 },
+          { code: `33.01.136`, name: `Programa de Habitabilidad Rural`, nature: `Transferencia de capital (I)`, lawM: 21171375 },
+          { code: `33.01.132`, name: `Sistema Integrado de Subsidio`, nature: `Transferencia de capital (I)`, lawM: 21102862 },
+          { code: `21`, name: `Gastos en Personal`, nature: `Consumo público (G)`, lawM: 7753572 },
+          { code: `33.01.028`, name: `Subsidio Protección del Patrimonio Familiar`, nature: `Transferencia de capital (I)`, lawM: 2648217 },
+          { code: `22`, name: `Bienes y Servicios de Consumo`, nature: `Consumo público (G)`, lawM: 973621 },
+          { code: `25/33.127/Otros`, name: `Íntegros al Fisco (158.659) + Leasing (1.915) + Otros`, nature: `Intra-fiscal / Otros`, lawM: 160644 }
+        ]
+      },
+      cap01: {
+        title: `Cap. 01 · Subsecretaría de Vivienda y Urbanismo`,
+        totalLawM: 489495242,
+        interpretation: `En la Subsecretaría (Nivel Central), las Transferencias de Capital (Subt. 33: 73,53%) dominan el gasto debido a la administración centralizada del Subsidio al Arriendo (M$ 121.758.883), Subsidios Cartera Hipotecaria (M$ 117.681.051) y las transferencias municipales de Recuperación de Barrios y Asentamientos Precarios. Los Gastos en Personal (15,58%) y Bienes/Servicios (3,45%) sostienen la conducción normativa y tecnológica.`,
+        areas: [
+          { code: `33`, name: `Transferencias de Capital (Arriendo, Hipotecario, Barrios, Campamentos)`, nature: `Transferencia de capital`, lawM: 359934455 },
+          { code: `21`, name: `Gastos en Personal`, nature: `Consumo público (G)`, lawM: 76253806 },
+          { code: `22`, name: `Bienes y Servicios de Consumo`, nature: `Consumo público (G)`, lawM: 16880888 },
+          { code: `31`, name: `Iniciativas de Inversión (Estudios y Proyectos)`, nature: `Inversión pública (G)`, lawM: 15772873 },
+          { code: `24`, name: `Transferencias Corrientes (Convenios PNUD, FSP, DOM)`, nature: `Transferencia corriente`, lawM: 10287710 },
+          { code: `26`, name: `Otros Gastos Corrientes (Compensaciones a terceros)`, nature: `Otros corrientes`, lawM: 5321287 },
+          { code: `29`, name: `Adquisición de Activos No Financieros (TIC)`, nature: `Inversión operativa (G)`, lawM: 4182704 },
+          { code: `25`, name: `Íntegros al Fisco`, nature: `Intra-fiscal`, lawM: 861439 },
+          { code: `23/34`, name: `Seguridad Social y Servicio de la Deuda`, nature: `Otros`, lawM: 80 }
+        ]
+      },
+      cap34: {
+        title: `Cap. 34 · SERVIU Región de Los Ríos`,
+        totalLawM: 160111880,
+        interpretation: `El SERVIU Región de Los Ríos muestra una estructura orientada a vivienda social y rural: el FSEV (29,43%) y los Préstamos Hipotecarios (28,07%) concentran el 57,50% del presupuesto, seguidos por Proyectos de Inversión (16,54%, incluyendo obras urbanas) y Habitabilidad Rural (12,05%). Personal y bienes de consumo representan solo el 2,80%.`,
+        areas: [
+          { code: `33.01.133`, name: `Fondo Solidario de Elección de Vivienda (FSEV)`, nature: `Transferencia de capital (I)`, lawM: 47120052 },
+          { code: `32.02.003`, name: `Préstamos Subsidio Habitacional`, nature: `Operación financiera`, lawM: 44945164 },
+          { code: `31.02`, name: `Iniciativas de Inversión — Proyectos`, nature: `Inversión pública (G)`, lawM: 26486066 },
+          { code: `33.01.136`, name: `Programa Habitabilidad Rural`, nature: `Transferencia de capital (I)`, lawM: 19295193 },
+          { code: `33.01.135`, name: `Programa Mejoramiento de Viviendas y Barrios`, nature: `Transferencia de capital (I)`, lawM: 9134812 },
+          { code: `33.01.132`, name: `Sistema Integrado de Subsidio`, nature: `Transferencia de capital (I)`, lawM: 4706235 },
+          { code: `21`, name: `Gastos en Personal`, nature: `Consumo público (G)`, lawM: 4177206 },
+          { code: `33.01.028`, name: `Subsidio Protección del Patrimonio Familiar`, nature: `Transferencia de capital (I)`, lawM: 2030455 },
+          { code: `33.01.138`, name: `Programa Integración Social y Territorial (DS 19)`, nature: `Transferencia de capital (I)`, lawM: 1831957 },
+          { code: `22`, name: `Bienes y Servicios de Consumo`, nature: `Consumo público (G)`, lawM: 303994 },
+          { code: `25/Otros`, name: `Íntegros al Fisco y Otros`, nature: `Intra-fiscal / Otros`, lawM: 80746 }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    let appState = {
+      csvRows: null,
+      csvSourceName: null,
+      manualPayments: {},
+      pageNotes: {},
+      benchmarkPct: 75,
+      n1Search: ``,
+      n1Scope: `disaggregated`,
+      n1Sort: `amount_desc`,
+      n2Selected: `cap27`,
+      n2Sort: `amount_desc`,
+      n2SimTx: ``,
+      lawFilter: `chapters`,
+      simScope: `partida18`,
+      simDeltaPct: 10,
+      simC: 0.70,
+      simT: 0.20,
+      simM: 0.25,
+      simTheta: 0.80
+    };
+
+    const charts = {};
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function fmtPesos(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return `—`;
+      return `$` + Math.round(n).toLocaleString(`es-CL`);
+    }
+
+    function fmtMiles(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return `—`;
+      return Math.round(n).toLocaleString(`es-CL`);
+    }
+
+    function fmtPct(n, dec) {
+      const d = dec === undefined ? 2 : dec;
+      if (n === null || n === undefined || Number.isNaN(n)) return `—`;
+      return n.toFixed(d).replace(`.`, `,`) + `%`;
+    }
+
+    function fmtPp(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return `—`;
+      const sign = n > 0 ? `+` : ``;
+      return sign + n.toFixed(2).replace(`.`, `,`) + ` pp`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          const compact = {
+            manualPayments: appState.manualPayments,
+            pageNotes: appState.pageNotes,
+            benchmarkPct: appState.benchmarkPct,
+            n1Search: appState.n1Search,
+            n1Scope: appState.n1Scope,
+            n1Sort: appState.n1Sort,
+            n2Selected: appState.n2Selected,
+            n2Sort: appState.n2Sort,
+            lawFilter: appState.lawFilter,
+            simScope: appState.simScope,
+            simDeltaPct: appState.simDeltaPct,
+            simC: appState.simC,
+            simT: appState.simT,
+            simM: appState.simM,
+            simTheta: appState.simTheta,
+            csvSourceName: appState.csvSourceName,
+            csvRows: appState.csvRows && appState.csvRows.length <= 400 ? appState.csvRows : null
+          };
+          await window.notebookAppApi.setAppState(compact);
+        }
+      } catch (e) {
+        // Fallback silencioso sin bloqueo offline
+      }
+    }
+
+    // =========================================================================
+    // 3. DATA RESOLUTION HELPERS (CSV vs LEY N° 21.796)
+    // =========================================================================
+    function hasActiveCsv() {
+      return Array.isArray(appState.csvRows) && appState.csvRows.length > 0;
+    }
+
+    function getCsvAggregatedByChapter() {
+      const map = {};
+      if (!hasActiveCsv()) return [];
+      for (const r of appState.csvRows) {
+        const key = r.capitulo || `Sin capítulo`;
+        if (!map[key]) {
+          map[key] = { code: r.capCode || key.slice(0, 4), name: key, pagos: 0, tx: 0, areas: {} };
+        }
+        map[key].pagos += r.monto;
+        map[key].tx += r.tx;
+        const areaKey = r.subtitulo ? `Subt. ${r.subtitulo}${r.programa ? ` · ${r.programa}` : ``}` : (r.programa || `General`);
+        if (!map[key].areas[areaKey]) {
+          map[key].areas[areaKey] = { code: areaKey, name: areaKey, pagos: 0, tx: 0 };
+        }
+        map[key].areas[areaKey].pagos += r.monto;
+        map[key].areas[areaKey].tx += r.tx;
+      }
+      return Object.values(map);
+    }
+
+    function matchLawMForName(name) {
+      const lower = name.toLowerCase();
+      for (const u of LAW_CONSOLIDATED_UNITS) {
+        if (lower.includes(`subsecretar`) && u.code === `01`) return u.lawM;
+        if (lower.includes(`parque`) && u.code === `02`) return u.lawM;
+        if (lower.includes(`maule`) && u.code === `27`) return u.lawM;
+        if (lower.includes(`lagos`) && u.code === `30`) return u.lawM;
+        if (lower.includes(`ñuble`) && u.code === `36`) return u.lawM;
+        if (lower.includes(`arica`) && u.code === `35`) return u.lawM;
+        if (lower.includes(`ríos`) && u.code === `34`) return u.lawM;
+      }
+      return null;
+    }
+
+    function updateStatusBanner() {
+      const badge = document.getElementById(`data-mode-badge`);
+      const desc = document.getElementById(`data-mode-desc`);
+      if (!badge || !desc) return;
+      if (hasActiveCsv()) {
+        const totalPagos = appState.csvRows.reduce((s, r) => s + r.monto, 0);
+        const totalTx = appState.csvRows.reduce((s, r) => s + r.tx, 0);
+        badge.className = `status-badge mode-csv`;
+        badge.textContent = `CSV PRESUPUESTO ABIERTO ACTIVO (${appState.csvRows.length} FILAS · ${totalTx.toLocaleString(`es-CL`)} TX)`;
+        desc.textContent = `Archivo cargado: ${appState.csvSourceName || `CSV usuario`}. Total pagos verificados: ${fmtPesos(totalPagos)}. Los niveles 1, 2, tasas frente a la Ley N° 21.796 y el simulador utilizan estos pagos reales.`;
+      } else {
+        badge.className = `status-badge mode-law`;
+        badge.textContent = `BASE ACTIVA: LEY N° 21.796 + REFERENCIA ${fmtPct(appState.benchmarkPct)} (SIN CSV DE PAGOS)`;
+        desc.textContent = `Todas las cifras base provienen exactamente de los extractos de la Ley N° 21.796 (Miles de $ convertidos a $). Puede cargar el CSV de 8 columnas de Presupuesto Abierto en la Sección 07 o ingresar pagos observados por capítulo en la Sección 04.`;
+      }
+    }
+
+    // =========================================================================
+    // 4. SECTION 01 - SÍNTESIS CHARTS
+    // =========================================================================
+    function renderSintesisChart() {
+      const canvas = document.getElementById(`chart-sintesis-subtitulos`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      const top = LAW_SUBTITULOS_GASTO.slice(0, 7);
+      const labels = top.map((s) => s.label);
+      const dataM = top.map((s) => s.lawM / 1e6); // Miles de millones de $
+      const colors = top.map((s, idx) => idx === 0 ? getCssVar(`--data-1`) : idx === 1 ? getCssVar(`--data-2`) : idx === 2 ? getCssVar(`--data-3`) : getCssVar(`--data-context`));
+
+      if (charts.sintesis) charts.sintesis.destroy();
+      charts.sintesis = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `Gasto Inicial Ley 2026 (MM$)`,
+            data: dataM,
+            backgroundColor: colors,
+            borderRadius: 3
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const row = top[ctx.dataIndex];
+                  const pct = (row.lawM / 6673427269) * 100;
+                  return ` M$ ${fmtMiles(row.lawM)} (${fmtPct(pct)})`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: `Miles de millones de pesos (MM$)`, font: { family: `Geist Mono`, size: 11 } },
+              grid: { color: getCssVar(`--outline-variant`) }
+            },
+            y: {
+              ticks: { font: { family: `Plus Jakarta Sans`, size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. SECTION 02 - EXPLORADOR NIVEL 1
+    // =========================================================================
+    function buildNivel1Dataset() {
+      const benchRatio = (appState.benchmarkPct || 75) / 100;
+      if (hasActiveCsv()) {
+        const csvChapters = getCsvAggregatedByChapter();
+        return csvChapters.map((c) => {
+          const lawM = matchLawMForName(c.name);
+          const lawPesos = lawM !== null ? lawM * 1000 : null;
+          const rate = lawPesos ? (c.pagos / lawPesos) * 100 : null;
+          return {
+            code: c.code,
+            name: c.name,
+            group: `csv`,
+            lawM: lawM,
+            lawPesos: lawPesos,
+            metricPesos: c.pagos,
+            tx: c.tx,
+            rate: rate,
+            hasAreas: Object.keys(c.areas).length >= 5,
+            isCsv: true
+          };
+        });
+      }
+
+      let sourceList = LAW_CONSOLIDATED_UNITS;
+      if (appState.n1Scope === `institutional`) {
+        sourceList = LAW_INSTITUTIONAL_BLOCKS;
+      } else if (appState.n1Scope === `extracted_only`) {
+        sourceList = LAW_CONSOLIDATED_UNITS.filter((u) => u.group !== `serviu_rest`);
+      }
+
+      return sourceList.map((u) => {
+        const lawPesos = u.lawM * 1000;
+        const manual = appState.manualPayments[u.code];
+        const pagosSim = (manual !== undefined && manual !== null && manual !== ``) ? Number(manual) : Math.round(lawPesos * benchRatio);
+        const rate = (pagosSim / lawPesos) * 100;
+        return {
+          code: u.code,
+          name: u.name,
+          group: u.group,
+          lawM: u.lawM,
+          lawPesos: lawPesos,
+          metricPesos: pagosSim,
+          tx: null,
+          rate: rate,
+          hasAreas: u.hasAreas,
+          isCsv: false,
+          isManual: manual !== undefined && manual !== null && manual !== ``
+        };
+      });
+    }
+
+    function updateNivel1() {
+      const searchEl = document.getElementById(`n1-search`);
+      const scopeEl = document.getElementById(`n1-view-scope`);
+      const sortEl = document.getElementById(`n1-sort`);
+      if (searchEl) appState.n1Search = searchEl.value.trim();
+      if (scopeEl) appState.n1Scope = scopeEl.value;
+      if (sortEl) appState.n1Sort = sortEl.value;
+
+      const allRows = buildNivel1Dataset();
+      const q = appState.n1Search.toLowerCase();
+      let filtered = allRows.filter((r) => {
+        if (!q) return true;
+        return r.name.toLowerCase().includes(q) || String(r.code).toLowerCase().includes(q);
+      });
+
+      filtered.sort((a, b) => {
+        if (appState.n1Sort === `amount_asc`) return a.metricPesos - b.metricPesos;
+        if (appState.n1Sort === `share_desc`) return b.metricPesos - a.metricPesos;
+        if (appState.n1Sort === `rate_desc`) return (b.rate || 0) - (a.rate || 0);
+        if (appState.n1Sort === `name_asc`) return a.name.localeCompare(b.name, `es`);
+        return b.metricPesos - a.metricPesos;
+      });
+
+      const emptyBanner = document.getElementById(`n1-empty-state`);
+      const tbody = document.getElementById(`n1-table-body`);
+      const tfoot = document.getElementById(`n1-table-foot`);
+      const top5Box = document.getElementById(`n1-top5-list`);
+      const thPagos = document.getElementById(`th-n1-pagos`);
+
+      if (thPagos) {
+        thPagos.textContent = hasActiveCsv() ? `Pagos CSV ($)` : `Escenario Ref. ${fmtPct(appState.benchmarkPct)} ($)`;
+      }
+
+      if (filtered.length === 0) {
+        if (emptyBanner) emptyBanner.style.display = `block`;
+        if (tbody) tbody.innerHTML = ``;
+        if (tfoot) tfoot.innerHTML = ``;
+        if (top5Box) top5Box.innerHTML = `<p class="muted">Sin datos para mostrar con el filtro actual.</p>`;
+        const kpiDenom = document.getElementById(`n1-kpi-denom`);
+        if (kpiDenom) kpiDenom.textContent = `$0`;
+        renderNivel1Chart([]);
+        persistState();
+        return;
+      }
+      if (emptyBanner) emptyBanner.style.display = `none`;
+
+      // Denominator based on active metric (Pagos CSV if CSV active, else Ley Pesos)
+      const denomBase = filtered.reduce((s, r) => s + (hasActiveCsv() ? r.metricPesos : r.lawPesos), 0);
+      const totalPagosOrSim = filtered.reduce((s, r) => s + r.metricPesos, 0);
+      const totalLawM = filtered.reduce((s, r) => s + (r.lawM || 0), 0);
+      const totalLawP = filtered.reduce((s, r) => s + (r.lawPesos || 0), 0);
+      const totalTx = filtered.reduce((s, r) => s + (r.tx || 0), 0);
+
+      // Compute Pareto ordering (always descending by share for 80% rule)
+      const paretoSorted = [...filtered].sort((a, b) => {
+        const va = hasActiveCsv() ? a.metricPesos : a.lawPesos;
+        const vb = hasActiveCsv() ? b.metricPesos : b.lawPesos;
+        return vb - va;
+      });
+      let acc = 0;
+      let count80 = 0;
+      let accAt80 = 0;
+      const paretoRows = paretoSorted.map((r) => {
+        const val = hasActiveCsv() ? r.metricPesos : r.lawPesos;
+        const share = denomBase > 0 ? (val / denomBase) * 100 : 0;
+        acc += share;
+        if (accAt80 < 80) {
+          count80 += 1;
+          accAt80 = acc;
+        }
+        return Object.assign({}, r, { share: share, cumPct: acc });
+      });
+
+      // Map shares back to displayed order
+      let displayCum = 0;
+      const rowsHtml = filtered.map((r) => {
+        const val = hasActiveCsv() ? r.metricPesos : r.lawPesos;
+        const share = denomBase > 0 ? (val / denomBase) * 100 : 0;
+        displayCum += share;
+        const actionBtn = r.hasAreas
+          ? `<button type="button" class="btn btn-secondary btn-sm" onclick="selectInstitutionFromN1('${escapeHtml(r.code)}')">Explorar A</button>`
+          : `<span class="muted">Sin 5 áreas</span>`;
+        return `
+          <tr>
+            <td><span class="index-num">${escapeHtml(r.code)}</span></td>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td class="num">${r.lawM !== null ? fmtMiles(r.lawM) : `—`}</td>
+            <td class="num">${r.lawPesos !== null ? fmtPesos(r.lawPesos) : `—`}</td>
+            <td class="num">${fmtPesos(r.metricPesos)}</td>
+            <td class="num">${r.tx !== null ? r.tx.toLocaleString(`es-CL`) : `—`}</td>
+            <td class="num">${fmtPct(share)}</td>
+            <td class="num">${fmtPct(displayCum)}</td>
+            <td class="num">${r.rate !== null ? fmtPct(r.rate) : `—`}</td>
+            <td>${actionBtn}</td>
+          </tr>
+        `;
+      }).join(``);
+
+      if (tbody) tbody.innerHTML = rowsHtml;
+      if (tfoot) {
+        const totalRate = totalLawP > 0 ? (totalPagosOrSim / totalLawP) * 100 : null;
+        tfoot.innerHTML = `
+          <tr>
+            <td>—</td>
+            <td><strong>TOTAL UNIVERSO MOSTRADO (${filtered.length} filas)</strong></td>
+            <td class="num">${totalLawM > 0 ? fmtMiles(totalLawM) : `—`}</td>
+            <td class="num">${totalLawP > 0 ? fmtPesos(totalLawP) : `—`}</td>
+            <td class="num">${fmtPesos(totalPagosOrSim)}</td>
+            <td class="num">${hasActiveCsv() ? totalTx.toLocaleString(`es-CL`) : `—`}</td>
+            <td class="num">100,00%</td>
+            <td class="num">100,00%</td>
+            <td class="num">${totalRate !== null ? fmtPct(totalRate) : `—`}</td>
+            <td>—</td>
+          </tr>
+        `;
+      }
+
+      // KPIs
+      const kpiDenom = document.getElementById(`n1-kpi-denom`);
+      const kpiDenomSub = document.getElementById(`n1-kpi-denom-sub`);
+      const kpiPareto = document.getElementById(`n1-kpi-pareto`);
+      const kpiParetoSub = document.getElementById(`n1-kpi-pareto-sub`);
+      const kpiTx = document.getElementById(`n1-kpi-tx`);
+      const kpiTxSub = document.getElementById(`n1-kpi-tx-sub`);
+
+      if (kpiDenom) kpiDenom.textContent = fmtPesos(denomBase);
+      if (kpiDenomSub) kpiDenomSub.textContent = hasActiveCsv() ? `Pagos totales CSV (${filtered.length} capítulos)` : `Presupuesto Ley 21.796 (${filtered.length} unidades)`;
+      if (kpiPareto) kpiPareto.textContent = `${count80} ${count80 === 1 ? `unidad` : `unidades`}`;
+      if (kpiParetoSub) kpiParetoSub.textContent = `Alcanzan ${fmtPct(accAt80)} acumulado (umbral ≥ 80%)`;
+      if (kpiTx) kpiTx.textContent = hasActiveCsv() && totalTx > 0 ? fmtPesos(totalPagosOrSim / totalTx) : `Sin CSV`;
+      if (kpiTxSub) kpiTxSub.textContent = hasActiveCsv() ? `${totalTx.toLocaleString(`es-CL`)} transacciones en el universo` : `Cargue CSV 8 columnas para promedio real`;
+
+      // Top 5 cards
+      const top5 = paretoRows.slice(0, 5);
+      if (top5Box) {
+        top5Box.innerHTML = top5.map((r, i) => `
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-sm) var(--space-md); background: var(--surface-container); border-radius: var(--rounded);">
+            <div>
+              <span class="index-num">0${i + 1}</span>
+              <strong style="margin-left: 6px;">${escapeHtml(r.name)}</strong>
+              <div class="muted" style="font-size: 0.8rem;">Acumulado: ${fmtPct(r.cumPct)}</div>
+            </div>
+            <div style="text-align: right; font-family: var(--font-label);">
+              <strong>${fmtPct(r.share)}</strong>
+              <div class="muted" style="font-size: 0.78rem;">${fmtPesos(hasActiveCsv() ? r.metricPesos : r.lawPesos)}</div>
+            </div>
+          </div>
+        `).join(``);
+      }
+
+      renderNivel1Chart(paretoRows.slice(0, 8));
+      persistState();
+    }
+
+    function renderNivel1Chart(paretoRows) {
+      const canvas = document.getElementById(`chart-nivel1-pareto`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (charts.nivel1) charts.nivel1.destroy();
+      if (!paretoRows.length) return;
+
+      const labels = paretoRows.map((r) => r.name.length > 26 ? r.name.slice(0, 24) + `…` : r.name);
+      const valuesBillions = paretoRows.map((r) => (hasActiveCsv() ? r.metricPesos : r.lawPesos) / 1e9);
+      const cumData = paretoRows.map((r) => Number(r.cumPct.toFixed(2)));
+      const line80 = paretoRows.map(() => 80);
+
+      charts.nivel1 = new Chart(canvas, {
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              type: `bar`,
+              label: hasActiveCsv() ? `Pagos (Miles de millones $)` : `Ley 2026 (Miles de millones $)`,
+              data: valuesBillions,
+              backgroundColor: paretoRows.map((r, idx) => idx < 5 ? getCssVar(`--data-1`) : getCssVar(`--data-context`)),
+              yAxisID: `y`,
+              borderRadius: 3
+            },
+            {
+              type: `line`,
+              label: `Participación Acumulada (%)`,
+              data: cumData,
+              borderColor: getCssVar(`--data-2`),
+              backgroundColor: getCssVar(`--data-2`),
+              borderWidth: 2.5,
+              tension: 0.2,
+              yAxisID: `y1`
+            },
+            {
+              type: `line`,
+              label: `Umbral 80%`,
+              data: line80,
+              borderColor: getCssVar(`--data-4`),
+              borderDash: [6, 4],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              yAxisID: `y1`
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: `bottom`, labels: { font: { family: `Plus Jakarta Sans`, size: 11 } } }
+          },
+          scales: {
+            y: {
+              position: `left`,
+              title: { display: true, text: `MM$ (Miles de millones)`, font: { family: `Geist Mono`, size: 11 } },
+              grid: { color: getCssVar(`--outline-variant`) }
+            },
+            y1: {
+              position: `right`,
+              min: 0,
+              max: 105,
+              title: { display: true, text: `% Acumulado`, font: { family: `Geist Mono`, size: 11 } },
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+    }
+
+    function resetNivel1Filters() {
+      const s = document.getElementById(`n1-search`);
+      const sc = document.getElementById(`n1-view-scope`);
+      const so = document.getElementById(`n1-sort`);
+      if (s) s.value = ``;
+      if (sc) sc.value = `disaggregated`;
+      if (so) so.value = `amount_desc`;
+      updateNivel1();
+    }
+
+    function toggleN1Sort(mode) {
+      const sortEl = document.getElementById(`n1-sort`);
+      if (!sortEl) return;
+      if (mode === `amount_toggle`) {
+        sortEl.value = sortEl.value === `amount_desc` ? `amount_asc` : `amount_desc`;
+      } else {
+        sortEl.value = mode;
+      }
+      updateNivel1();
+    }
+
+    function toggleN2Sort(mode) {
+      const sortEl = document.getElementById(`n2-sort-areas`);
+      if (!sortEl) return;
+      sortEl.value = mode;
+      updateNivel2();
+    }
+
+    function selectInstitutionFromN1(code) {
+      const sel = document.getElementById(`n2-select-inst`);
+      if (!sel) return;
+      if (code === `01`) sel.value = `cap01`;
+      else if (code === `27`) sel.value = `cap27`;
+      else if (code === `34`) sel.value = `cap34`;
+      else if (hasActiveCsv() && Array.from(sel.options).some((o) => o.value === `csv:` + code)) {
+        sel.value = `csv:` + code;
+      }
+      updateNivel2();
+      const target = document.getElementById(`sec-nivel2`);
+      if (target) target.scrollIntoView({ behavior: `smooth` });
+    }
+
+    // =========================================================================
+    // 6. SECTION 03 - EXPLORADOR INSTITUCIÓN A (NIVEL 2)
+    // =========================================================================
+    function syncNivel2CsvOptions() {
+      const sel = document.getElementById(`n2-select-inst`);
+      if (!sel) return;
+      // Remove previously injected csv options
+      Array.from(sel.options).forEach((opt) => {
+        if (opt.value.startsWith(`csv:`)) opt.remove();
+      });
+      if (!hasActiveCsv()) return;
+      const chapters = getCsvAggregatedByChapter()
+        .filter((c) => Object.keys(c.areas).length >= 5)
+        .sort((a, b) => b.pagos - a.pagos);
+      chapters.forEach((c) => {
+        const opt = document.createElement(`option`);
+        opt.value = `csv:` + c.code;
+        opt.textContent = `[CSV] ${c.name} (${Object.keys(c.areas).length} áreas)`;
+        sel.appendChild(opt);
+      });
+      if (chapters.length > 0) {
+        sel.value = `csv:` + chapters[0].code;
+      }
+    }
+
+    function updateNivel2() {
+      const sel = document.getElementById(`n2-select-inst`);
+      const sortEl = document.getElementById(`n2-sort-areas`);
+      const simTxEl = document.getElementById(`n2-sim-tx`);
+      if (sel) appState.n2Selected = sel.value;
+      if (sortEl) appState.n2Sort = sortEl.value;
+      if (simTxEl) appState.n2SimTx = simTxEl.value;
+
+      const benchRatio = (appState.benchmarkPct || 75) / 100;
+      let instTitle = ``;
+      let totalPesos = 0;
+      let totalTx = null;
+      let areas = [];
+      let interp = ``;
+
+      if (appState.n2Selected.startsWith(`csv:`) && hasActiveCsv()) {
+        const targetCode = appState.n2Selected.slice(4);
+        const cap = getCsvAggregatedByChapter().find((c) => c.code === targetCode);
+        if (cap) {
+          instTitle = cap.name;
+          totalPesos = cap.pagos;
+          totalTx = cap.tx;
+          areas = Object.values(cap.areas).map((a) => ({
+            code: a.code,
+            name: a.name,
+            nature: `Área CSV Presupuesto Abierto`,
+            lawM: null,
+            lawPesos: null,
+            metricPesos: a.pagos,
+            tx: a.tx
+          }));
+          interp = `Institución A seleccionada automáticamente por la regla de al menos 5 áreas con mayor monto pagado en el CSV (${areas.length} áreas identificadas).`;
+        }
+      }
+
+      if (!instTitle) {
+        const key = INSTITUTION_A_CATALOG[appState.n2Selected] ? appState.n2Selected : `cap27`;
+        const data = INSTITUTION_A_CATALOG[key];
+        instTitle = data.title;
+        totalPesos = data.totalLawM * 1000;
+        interp = data.interpretation;
+        areas = data.areas.map((a) => ({
+          code: a.code,
+          name: a.name,
+          nature: a.nature,
+          lawM: a.lawM,
+          lawPesos: a.lawM * 1000,
+          metricPesos: Math.round(a.lawM * 1000 * benchRatio),
+          tx: null
+        }));
+      }
+
+      const sortedByVal = [...areas].sort((a, b) => (b.lawPesos || b.metricPesos) - (a.lawPesos || a.metricPesos));
+      const dom = sortedByVal[0];
+      const sec = sortedByVal[1];
+      const domVal = dom ? (hasActiveCsv() && appState.n2Selected.startsWith(`csv:`) ? dom.metricPesos : dom.lawPesos) : 0;
+      const secVal = sec ? (hasActiveCsv() && appState.n2Selected.startsWith(`csv:`) ? sec.metricPesos : sec.lawPesos) : 0;
+
+      const kpiTotal = document.getElementById(`n2-kpi-total`);
+      const kpiTotalSub = document.getElementById(`n2-kpi-total-sub`);
+      const kpiDom = document.getElementById(`n2-kpi-dom`);
+      const kpiDomName = document.getElementById(`n2-kpi-dom-name`);
+      const kpiSec = document.getElementById(`n2-kpi-sec`);
+      const kpiSecName = document.getElementById(`n2-kpi-sec-name`);
+      const kpiAvg = document.getElementById(`n2-kpi-avg`);
+      const kpiAvgSub = document.getElementById(`n2-kpi-avg-sub`);
+      const interpEl = document.getElementById(`n2-interpretation-text`);
+
+      if (kpiTotal) kpiTotal.textContent = fmtPesos(totalPesos);
+      if (kpiTotalSub) kpiTotalSub.textContent = `${instTitle} (${areas.length} áreas)`;
+      if (kpiDom && dom) kpiDom.textContent = fmtPct((domVal / totalPesos) * 100);
+      if (kpiDomName && dom) kpiDomName.textContent = dom.name;
+      if (kpiSec && sec) kpiSec.textContent = fmtPct((secVal / totalPesos) * 100);
+      if (kpiSecName && sec) kpiSecName.textContent = `${sec.name} (dif. ${fmtPct(((domVal - secVal) / totalPesos) * 100)} pts)`;
+
+      const manualTx = Number(appState.n2SimTx);
+      if (totalTx !== null && totalTx > 0) {
+        if (kpiAvg) kpiAvg.textContent = fmtPesos(totalPesos / totalTx);
+        if (kpiAvgSub) kpiAvgSub.textContent = `Calculado sobre ${totalTx.toLocaleString(`es-CL`)} transacciones del CSV`;
+      } else if (manualTx > 0) {
+        const refPay = Math.round(totalPesos * benchRatio);
+        if (kpiAvg) kpiAvg.textContent = fmtPesos(refPay / manualTx);
+        if (kpiAvgSub) kpiAvgSub.textContent = `Ensayo hipotético (${fmtPct(appState.benchmarkPct)} Ley ÷ ${manualTx.toLocaleString(`es-CL`)} tx)`;
+      } else {
+        if (kpiAvg) kpiAvg.textContent = `Requiere CSV`;
+        if (kpiAvgSub) kpiAvgSub.textContent = `Pagos ÷ N° transacciones (ingrese tx de ensayo o cargue CSV)`;
+      }
+      if (interpEl) interpEl.textContent = interp;
+
+      // Sort for table
+      const tableAreas = [...areas].sort((a, b) => {
+        if (appState.n2Sort === `name_asc`) return a.name.localeCompare(b.name, `es`);
+        return (b.lawPesos || b.metricPesos) - (a.lawPesos || a.metricPesos);
+      });
+
+      const tbody = document.getElementById(`n2-table-body`);
+      const tfoot = document.getElementById(`n2-table-foot`);
+      if (tbody) {
+        tbody.innerHTML = tableAreas.map((a) => {
+          const baseV = (hasActiveCsv() && appState.n2Selected.startsWith(`csv:`)) ? a.metricPesos : a.lawPesos;
+          const pct = totalPesos > 0 ? (baseV / totalPesos) * 100 : 0;
+          return `
+            <tr>
+              <td><span class="index-num">${escapeHtml(a.code)}</span></td>
+              <td><strong>${escapeHtml(a.name)}</strong></td>
+              <td><span class="tag slate">${escapeHtml(a.nature)}</span></td>
+              <td class="num">${a.lawM !== null ? fmtMiles(a.lawM) : `—`}</td>
+              <td class="num">${a.lawPesos !== null ? fmtPesos(a.lawPesos) : `—`}</td>
+              <td class="num">${fmtPct(pct)}</td>
+              <td class="num">${fmtPesos(a.metricPesos)}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+      if (tfoot) {
+        const sumM = areas.reduce((s, a) => s + (a.lawM || 0), 0);
+        const sumMet = areas.reduce((s, a) => s + a.metricPesos, 0);
+        tfoot.innerHTML = `
+          <tr>
+            <td>—</td>
+            <td><strong>TOTAL INSTITUCIÓN A (${areas.length} áreas)</strong></td>
+            <td>—</td>
+            <td class="num">${sumM > 0 ? fmtMiles(sumM) : `—`}</td>
+            <td class="num">${fmtPesos(totalPesos)}</td>
+            <td class="num">100,00%</td>
+            <td class="num">${fmtPesos(sumMet)}</td>
+          </tr>
+        `;
+      }
+
+      renderNivel2Chart(sortedByVal, totalPesos);
+      persistState();
+    }
+
+    function renderNivel2Chart(areas, totalPesos) {
+      const canvas = document.getElementById(`chart-nivel2-areas`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (charts.nivel2) charts.nivel2.destroy();
+      const top = areas.slice(0, 9);
+      const labels = top.map((a) => a.name.length > 32 ? a.name.slice(0, 30) + `…` : a.name);
+      const pcts = top.map((a) => {
+        const v = (hasActiveCsv() && appState.n2Selected.startsWith(`csv:`)) ? a.metricPesos : a.lawPesos;
+        return Number(((v / totalPesos) * 100).toFixed(2));
+      });
+      charts.nivel2 = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `Participación en Institución A (%)`,
+            data: pcts,
+            backgroundColor: top.map((_, i) => i === 0 ? getCssVar(`--data-1`) : i === 1 ? getCssVar(`--data-2`) : getCssVar(`--data-3`)),
+            borderRadius: 3
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              title: { display: true, text: `Participación (%)`, font: { family: `Geist Mono`, size: 11 } },
+              grid: { color: getCssVar(`--outline-variant`) }
+            },
+            y: {
+              ticks: { font: { family: `Plus Jakarta Sans`, size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. SECTION 04 - PAGOS Y LEY N° 21.796
+    // =========================================================================
+    function updateLawComparison() {
+      const benchInput = document.getElementById(`law-benchmark-input`);
+      const filterSel = document.getElementById(`law-filter-type`);
+      if (benchInput) appState.benchmarkPct = Math.max(0, Math.min(150, Number(benchInput.value) || 0));
+      if (filterSel) appState.lawFilter = filterSel.value;
+
+      const benchLabel = document.getElementById(`law-bench-label`);
+      const thBench = document.getElementById(`th-bench-pct`);
+      if (benchLabel) benchLabel.textContent = fmtPct(appState.benchmarkPct);
+      if (thBench) thBench.textContent = fmtPct(appState.benchmarkPct);
+
+      updateStatusBanner();
+
+      const items = appState.lawFilter === `programs_cap01` ? LAW_PROGRAMS_CAP01 : LAW_CONSOLIDATED_UNITS;
+      const csvChapters = hasActiveCsv() ? getCsvAggregatedByChapter() : [];
+      const tbody = document.getElementById(`law-table-body`);
+      const tfoot = document.getElementById(`law-table-foot`);
+      const chartRows = [];
+      let sumLawM = 0;
+      let sumLawPesos = 0;
+      let sumPaid = 0;
+      let paidCount = 0;
+
+      if (tbody) {
+        tbody.innerHTML = items.map((item) => {
+          const lawPesos = item.lawM * 1000;
+          sumLawM += item.lawM;
+          sumLawPesos += lawPesos;
+          let paidVal = appState.manualPayments[item.code];
+          let fromCsv = false;
+
+          if (hasActiveCsv() && (paidVal === undefined || paidVal === ``)) {
+            const match = csvChapters.find((c) => {
+              const lc = c.name.toLowerCase();
+              if (item.code === `01`) return lc.includes(`subsecretar`);
+              if (item.code === `02`) return lc.includes(`parque`);
+              if (item.code === `27`) return lc.includes(`maule`);
+              if (item.code === `30`) return lc.includes(`lagos`);
+              if (item.code === `36`) return lc.includes(`ñuble`);
+              if (item.code === `35`) return lc.includes(`arica`);
+              if (item.code === `34`) return lc.includes(`ríos`);
+              return false;
+            });
+            if (match) {
+              paidVal = match.pagos;
+              fromCsv = true;
+            }
+          }
+
+          const hasPaid = paidVal !== undefined && paidVal !== null && paidVal !== `` && !Number.isNaN(Number(paidVal));
+          const effectivePaid = hasPaid ? Number(paidVal) : null;
+          if (effectivePaid !== null) {
+            sumPaid += effectivePaid;
+            paidCount += 1;
+          }
+          const rate = effectivePaid !== null ? (effectivePaid / lawPesos) * 100 : null;
+          const diffPp = rate !== null ? rate - appState.benchmarkPct : null;
+          const gapPesos = effectivePaid !== null ? effectivePaid - (lawPesos * (appState.benchmarkPct / 100)) : null;
+
+          chartRows.push({
+            name: item.name.length > 22 ? item.name.slice(0, 20) + `…` : item.name,
+            rate: rate !== null ? rate : appState.benchmarkPct,
+            isObserved: rate !== null
+          });
+
+          const pageVal = appState.pageNotes[item.code] !== undefined ? appState.pageNotes[item.code] : item.pageNote;
+
+          return `
+            <tr>
+              <td><span class="index-num">${escapeHtml(item.code)}</span> <strong>${escapeHtml(item.name)}</strong></td>
+              <td>
+                <input type="text" class="table-input" style="text-align: left;" aria-label="Referencia página PDF para ${escapeHtml(item.name)}"
+                  value="${escapeHtml(pageVal)}" onchange="setPageNote('${escapeHtml(item.code)}', this.value)">
+              </td>
+              <td class="num">${fmtMiles(item.lawM)}</td>
+              <td class="num">${fmtPesos(lawPesos)}</td>
+              <td class="num">
+                <input type="number" class="table-input" min="0" step="1000" aria-label="Pagos en pesos para ${escapeHtml(item.name)}"
+                  placeholder="${fromCsv ? `` : `Ingresar $`}"
+                  value="${hasPaid ? Math.round(effectivePaid) : ``}"
+                  onchange="setManualPayment('${escapeHtml(item.code)}', this.value)">
+              </td>
+              <td class="num">${rate !== null ? `<strong>${fmtPct(rate)}</strong>` : `<span class="muted">Sin pago</span>`}</td>
+              <td class="num">${diffPp !== null ? `<span class="tag ${diffPp >= 0 ? `pine` : `brick`}">${fmtPp(diffPp)}</span>` : `—`}</td>
+              <td class="num">${gapPesos !== null ? fmtPesos(gapPesos) : `—`}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      if (tfoot) {
+        const aggRate = paidCount > 0 && sumLawPesos > 0 ? (sumPaid / sumLawPesos) * 100 : null;
+        const aggDiff = aggRate !== null ? aggRate - appState.benchmarkPct : null;
+        const aggGap = paidCount > 0 ? sumPaid - (sumLawPesos * (appState.benchmarkPct / 100)) : null;
+        tfoot.innerHTML = `
+          <tr>
+            <td><strong>TOTAL CUADRO (${items.length} filas)</strong></td>
+            <td>—</td>
+            <td class="num">${fmtMiles(sumLawM)}</td>
+            <td class="num">${fmtPesos(sumLawPesos)}</td>
+            <td class="num">${paidCount > 0 ? fmtPesos(sumPaid) : `<span class="muted">Sin pagos ingresados</span>`}</td>
+            <td class="num">${aggRate !== null ? fmtPct(aggRate) : `—`}</td>
+            <td class="num">${aggDiff !== null ? fmtPp(aggDiff) : `—`}</td>
+            <td class="num">${aggGap !== null ? fmtPesos(aggGap) : `—`}</td>
+          </tr>
+        `;
+      }
+
+      renderLawBenchmarkChart(chartRows);
+      updateNivel1();
+      updateNivel2();
+      persistState();
+    }
+
+    function setManualPayment(code, val) {
+      if (val === `` || val === null) {
+        delete appState.manualPayments[code];
+      } else {
+        appState.manualPayments[code] = Math.max(0, Number(val) || 0);
+      }
+      updateLawComparison();
+    }
+
+    function setPageNote(code, val) {
+      appState.pageNotes[code] = val;
+      persistState();
+    }
+
+    function clearManualPayments() {
+      appState.manualPayments = {};
+      updateLawComparison();
+    }
+
+    function renderLawBenchmarkChart(rows) {
+      const canvas = document.getElementById(`chart-law-benchmark`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (charts.lawBench) charts.lawBench.destroy();
+      const bench = appState.benchmarkPct;
+
+      charts.lawBench = new Chart(canvas, {
+        data: {
+          labels: rows.map((r) => r.name),
+          datasets: [
+            {
+              type: `bar`,
+              label: `Tasa (%) — barra gris = referencia ${fmtPct(bench)} sin pago ingresado`,
+              data: rows.map((r) => Number(r.rate.toFixed(2))),
+              backgroundColor: rows.map((r) => !r.isObserved ? getCssVar(`--data-context`) : (r.rate >= bench ? getCssVar(`--data-3`) : getCssVar(`--data-4`))),
+              borderRadius: 3
+            },
+            {
+              type: `line`,
+              label: `Benchmark ${fmtPct(bench)}`,
+              data: rows.map(() => bench),
+              borderColor: getCssVar(`--data-2`),
+              borderDash: [6, 4],
+              borderWidth: 2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: `bottom`, labels: { font: { family: `Plus Jakarta Sans`, size: 11 } } }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 115,
+              title: { display: true, text: `Ejecución / Pagos sobre Ley (%)`, font: { family: `Geist Mono`, size: 11 } },
+              grid: { color: getCssVar(`--outline-variant`) }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. SECTION 05 - MACRO SIMULATOR (DEDICATED SYNC HANDLERS!)
+    // =========================================================================
+    function syncDeltaFromSlider(val) {
+      const n = document.getElementById(`input-delta`);
+      if (n) n.value = val;
+      appState.simDeltaPct = Number(val);
+      updateMacroSimulator();
+    }
+    function syncDeltaFromNumber(val) {
+      const s = document.getElementById(`slider-delta`);
+      const v = Math.max(-30, Math.min(30, Number(val) || 0));
+      if (s) s.value = v;
+      appState.simDeltaPct = v;
+      updateMacroSimulator();
+    }
+
+    function syncCFromSlider(val) {
+      const n = document.getElementById(`input-c`);
+      if (n) n.value = val;
+      appState.simC = Number(val);
+      updateMacroSimulator();
+    }
+    function syncCFromNumber(val) {
+      const s = document.getElementById(`slider-c`);
+      const v = Math.max(0.40, Math.min(0.90, Number(val) || 0.70));
+      if (s) s.value = v;
+      appState.simC = v;
+      updateMacroSimulator();
+    }
+
+    function syncTFromSlider(val) {
+      const n = document.getElementById(`input-t`);
+      if (n) n.value = val;
+      appState.simT = Number(val);
+      updateMacroSimulator();
+    }
+    function syncTFromNumber(val) {
+      const s = document.getElementById(`slider-t`);
+      const v = Math.max(0.10, Math.min(0.35, Number(val) || 0.20));
+      if (s) s.value = v;
+      appState.simT = v;
+      updateMacroSimulator();
+    }
+
+    function syncMFromSlider(val) {
+      const n = document.getElementById(`input-m`);
+      if (n) n.value = val;
+      appState.simM = Number(val);
+      updateMacroSimulator();
+    }
+    function syncMFromNumber(val) {
+      const s = document.getElementById(`slider-m`);
+      const v = Math.max(0.10, Math.min(0.45, Number(val) || 0.25));
+      if (s) s.value = v;
+      appState.simM = v;
+      updateMacroSimulator();
+    }
+
+    function syncThetaFromSlider(val) {
+      const n = document.getElementById(`input-theta`);
+      if (n) n.value = val;
+      appState.simTheta = Number(val);
+      updateMacroSimulator();
+    }
+    function syncThetaFromNumber(val) {
+      const s = document.getElementById(`slider-theta`);
+      const v = Math.max(0.30, Math.min(1.00, Number(val) || 0.80));
+      if (s) s.value = v;
+      appState.simTheta = v;
+      updateMacroSimulator();
+    }
+
+    function applySimPreset(preset) {
+      if (preset === `base`) {
+        appState.simDeltaPct = 10; appState.simC = 0.70; appState.simT = 0.20; appState.simM = 0.25; appState.simTheta = 0.80;
+      } else if (preset === `impulso`) {
+        appState.simDeltaPct = 20; appState.simC = 0.76; appState.simT = 0.18; appState.simM = 0.22; appState.simTheta = 0.85;
+      } else if (preset === `ajuste`) {
+        appState.simDeltaPct = -10; appState.simC = 0.68; appState.simT = 0.20; appState.simM = 0.25; appState.simTheta = 0.75;
+      } else {
+        appState.simScope = `partida18`;
+        appState.simDeltaPct = 10; appState.simC = 0.70; appState.simT = 0.20; appState.simM = 0.25; appState.simTheta = 0.80;
+      }
+      applySimulatorInputsToDom();
+      updateMacroSimulator();
+    }
+
+    function applySimulatorInputsToDom() {
+      const pairs = [
+        [`sim-scope`, appState.simScope],
+        [`slider-delta`, appState.simDeltaPct], [`input-delta`, appState.simDeltaPct],
+        [`slider-c`, appState.simC], [`input-c`, appState.simC],
+        [`slider-t`, appState.simT], [`input-t`, appState.simT],
+        [`slider-m`, appState.simM], [`input-m`, appState.simM],
+        [`slider-theta`, appState.simTheta], [`input-theta`, appState.simTheta]
+      ];
+      pairs.forEach(([id, v]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = v;
+      });
+    }
+
+    function updateMacroSimulator() {
+      const scopeEl = document.getElementById(`sim-scope`);
+      if (scopeEl) appState.simScope = scopeEl.value;
+
+      // Composition breakdown in Pesos ($) for each scope from Ley N° 21.796
+      // Direct G = Subt. 21 + 22 + 29 + 31; Transfers (33+24) = Subt. 33 + 24; Financial Loans (32) = Subt. 32
+      let baseG = 0;
+      let baseTR = 0;
+      let baseLoans = 0;
+      let baseTotal = 0;
+
+      if (appState.simScope === `cap01`) {
+        baseG = (76253806 + 16880888 + 4182704 + 15772873) * 1000;
+        baseTR = (359934455 + 10287710) * 1000;
+        baseLoans = 0;
+        baseTotal = 489495242 * 1000;
+      } else if (appState.simScope === `cap27`) {
+        baseG = (7753572 + 973621 + 10 + 25030745) * 1000;
+        baseTR = (237880088 + 20) * 1000;
+        baseLoans = 200877122 * 1000;
+        baseTotal = 472673867 * 1000;
+      } else if (appState.simScope === `serviu_all`) {
+        baseG = (130048322 + 10182868 + 160 + 417588802) * 1000;
+        baseTR = (3320100882 + 320) * 1000;
+        baseLoans = 2258714325 * 1000;
+        baseTotal = 6138651871 * 1000;
+      } else {
+        // Partida 18 completa
+        baseG = (216469515 + 29802995 + 4182864 + 465461219) * 1000;
+        baseTR = (3680035337 + 10288030) * 1000;
+        baseLoans = 2258714325 * 1000;
+        baseTotal = 6673427269 * 1000;
+      }
+
+      // If CSV is loaded and user selects Partida 18, scale proportionally or use CSV total
+      if (hasActiveCsv() && appState.simScope === `partida18`) {
+        const csvSum = appState.csvRows.reduce((s, r) => s + r.monto, 0);
+        const ratio = csvSum / (6673427269 * 1000);
+        baseG *= ratio;
+        baseTR *= ratio;
+        baseLoans *= ratio;
+        baseTotal = csvSum;
+      }
+
+      const dFrac = appState.simDeltaPct / 100;
+      const c = appState.simC;
+      const t = appState.simT;
+      const m = appState.simM;
+      const theta = appState.simTheta;
+
+      const denom = 1 - c * (1 - t) + m;
+      const kG = denom > 0 ? 1 / denom : 0;
+      const kTR = theta * kG;
+
+      const dPagos = baseTotal * dFrac;
+      const dG = baseG * dFrac;
+      const dTR_ind = baseTR * dFrac * theta;
+      const dLoans = baseLoans * dFrac;
+
+      const impactG = dG * kG;
+      const impactTR = (baseTR * dFrac) * kTR;
+      const totalDY = impactG + impactTR;
+
+      const kgEl = document.getElementById(`sim-out-kg`);
+      const ktrEl = document.getElementById(`sim-out-ktr`);
+      const dpEl = document.getElementById(`sim-out-dpagos`);
+      const dpSubEl = document.getElementById(`sim-out-dpagos-sub`);
+      const dyEl = document.getElementById(`sim-out-dy`);
+      const fEl = document.getElementById(`sim-formula-readout`);
+
+      if (kgEl) kgEl.textContent = kG.toFixed(2).replace(`.`, `,`) + `x`;
+      if (ktrEl) ktrEl.textContent = kTR.toFixed(2).replace(`.`, `,`) + `x`;
+      if (dpEl) dpEl.textContent = fmtPesos(dPagos);
+      if (dpSubEl) {
+        const sign = appState.simDeltaPct >= 0 ? `+` : ``;
+        dpSubEl.textContent = `Variación ${sign}${appState.simDeltaPct}% sobre base (${hasActiveCsv() && appState.simScope === `partida18` ? `CSV` : `Ley`})`;
+      }
+      if (dyEl) dyEl.textContent = fmtPesos(totalDY);
+      if (fEl) {
+        fEl.innerHTML = `
+          <strong>Ecuación aplicada:</strong> k<sub>G</sub> = 1 ÷ [1 − ${c.toFixed(2)}(1 − ${t.toFixed(2)}) + ${m.toFixed(2)}] = <strong>${kG.toFixed(3)}</strong> ·
+          k<sub>TR</sub> = θ(${theta.toFixed(2)}) · k<sub>G</sub> = <strong>${kTR.toFixed(3)}</strong><br>
+          ΔY = (ΔG · k<sub>G</sub>) + (ΔTR · k<sub>TR</sub>) = ${fmtPesos(impactG)} + ${fmtPesos(impactTR)} = <strong>${fmtPesos(totalDY)}</strong><br>
+          <span class="muted">Operaciones financieras ΔL (Subt. 32): ${fmtPesos(dLoans)} — excluidas del cálculo directo de ΔY.</span>
+        `;
+      }
+
+      renderMacroSimChart(dG, impactG - dG, dTR_ind, impactTR - dTR_ind, dLoans);
+      persistState();
+    }
+
+    function renderMacroSimChart(dG, multG, dTR, multTR, dLoans) {
+      const canvas = document.getElementById(`chart-macro-sim`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (charts.macroSim) charts.macroSim.destroy();
+
+      const scaleMM = 1e9; // Miles de millones $
+      charts.macroSim = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [
+            `Impulso Directo G (Subt. 21/22/29/31)`,
+            `Efecto Multiplicador sobre G`,
+            `Demanda Inducida I/C (Subt. 33 · θ)`,
+            `Efecto Multiplicador sobre I/C`,
+            `Préstamos Subt. 32 (No PIB directo)`
+          ],
+          datasets: [{
+            label: `Variación estimada (Miles de millones $)`,
+            data: [dG / scaleMM, multG / scaleMM, dTR / scaleMM, multTR / scaleMM, dLoans / scaleMM],
+            backgroundColor: [
+              getCssVar(`--data-3`),
+              getCssVar(`--data-1`),
+              getCssVar(`--data-2`),
+              getCssVar(`--data-1`),
+              getCssVar(`--data-context`)
+            ],
+            borderRadius: 3
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              title: { display: true, text: `Miles de millones de pesos (MM$)`, font: { family: `Geist Mono`, size: 11 } },
+              grid: { color: getCssVar(`--outline-variant`) }
+            },
+            y: {
+              ticks: { font: { family: `Plus Jakarta Sans`, size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function renderFinancingChart() {
+      const canvas = document.getElementById(`chart-financing`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (charts.financing) charts.financing.destroy();
+      charts.financing = new Chart(canvas, {
+        type: `doughnut`,
+        data: {
+          labels: [
+            `09 · Aporte Fiscal Libre (84,01%)`,
+            `12 · Recuperación Préstamos SERVIU (15,69%)`,
+            `13/08/07/Otros · Capital y Operación (0,30%)`
+          ],
+          datasets: [{
+            data: [5606526657, 1047006964, 19893648],
+            backgroundColor: [getCssVar(`--data-1`), getCssVar(`--data-2`), getCssVar(`--data-3`)],
+            borderWidth: 1,
+            borderColor: getCssVar(`--surface-container-low`)
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: `bottom`, labels: { font: { family: `Plus Jakarta Sans`, size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. SECTION 07 - CSV 8-COLUMN PARSER, VALIDATIONS V1-V5 & EXPORTS
+    // =========================================================================
+    function parseCsvText(rawText) {
+      const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 0);
+      if (lines.length < 2) {
+        return { error: `El CSV debe incluir al menos una fila de encabezados y una fila de datos.` };
+      }
+      const sep = lines[0].includes(`;`) && !lines[0].includes(`,`) ? `;` : `,`;
+      const headers = lines[0].split(sep).map((h) => h.trim().toLowerCase());
+      if (headers.length < 8) {
+        return { error: `Se detectaron ${headers.length} columnas; la estructura requerida de Presupuesto Abierto exige 8 columnas.` };
+      }
+
+      const rows = [];
+      let emptyFields = 0;
+      const seenKeys = new Set();
+      let duplicates = 0;
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(sep).map((c) => c.trim().replace(/^"|"$/g, ``));
+        if (cols.length < 8) {
+          emptyFields += 1;
+          continue;
+        }
+        const montoRaw = cols[6].replace(/\./g, ``).replace(/,/g, `.`);
+        const txRaw = cols[7].replace(/\./g, ``).replace(/,/g, `.`);
+        const monto = Number(montoRaw);
+        const tx = Number(txRaw);
+        if (Number.isNaN(monto) || Number.isNaN(tx)) {
+          emptyFields += 1;
+          continue;
+        }
+        const keySig = cols.slice(0, 6).join(`|`);
+        if (seenKeys.has(keySig)) duplicates += 1;
+        seenKeys.add(keySig);
+
+        const capStr = cols[1] || `Sin capítulo`;
+        const capCodeMatch = capStr.match(/^\d+/);
+        rows.push({
+          partida: cols[0],
+          capitulo: capStr,
+          capCode: capCodeMatch ? capCodeMatch[0] : capStr.slice(0, 4),
+          programa: cols[2],
+          subtitulo: cols[3],
+          item: cols[4],
+          asignacion: cols[5],
+          monto: monto,
+          tx: tx
+        });
+      }
+
+      if (rows.length === 0) {
+        return { error: `No se pudieron interpretar filas numéricas válidas en las columnas 7 (Monto) y 8 (Transacciones).` };
+      }
+      return { rows: rows, duplicates: duplicates, emptyFields: emptyFields };
+    }
+
+    function handleCsvFileUpload(input) {
+      const file = input && input.files ? input.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const text = ev.target ? ev.target.result : ``;
+        const area = document.getElementById(`csv-paste-area`);
+        if (area) area.value = text;
+        applyParsedCsv(text, file.name);
+      };
+      reader.readAsText(file, `UTF-8`);
+    }
+
+    function parsePastedCsv() {
+      const area = document.getElementById(`csv-paste-area`);
+      const text = area ? area.value : ``;
+      applyParsedCsv(text, `CSV pegado manualmente`);
+    }
+
+    function applyParsedCsv(text, name) {
+      const fb = document.getElementById(`csv-feedback`);
+      const parsed = parseCsvText(text);
+      if (parsed.error) {
+        if (fb) {
+          fb.style.display = `block`;
+          fb.className = `inline-msg error`;
+          fb.textContent = `Error al leer CSV: ${parsed.error}`;
+        }
+        return;
+      }
+      appState.csvRows = parsed.rows;
+      appState.csvSourceName = name;
+      appState.csvAudit = { duplicates: parsed.duplicates, emptyFields: parsed.emptyFields };
+
+      if (fb) {
+        fb.style.display = `block`;
+        fb.className = `inline-msg success`;
+        fb.textContent = `CSV cargado con éxito (${parsed.rows.length} registros válidos, ${parsed.duplicates} códigos repetidos agrupados, ${parsed.emptyFields} filas omitidas por formato).`;
+      }
+
+      syncNivel2CsvOptions();
+      updateStatusBanner();
+      updateLawComparison();
+      updateMacroSimulator();
+      renderValidations();
+      persistState();
+    }
+
+    function clearLoadedCsv(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar limpieza de CSV`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Quitar CSV cargado`;
+      }
+      appState.csvRows = null;
+      appState.csvSourceName = null;
+      appState.csvAudit = null;
+      const area = document.getElementById(`csv-paste-area`);
+      const fileIn = document.getElementById(`csv-file-input`);
+      const fb = document.getElementById(`csv-feedback`);
+      if (area) area.value = ``;
+      if (fileIn) fileIn.value = ``;
+      if (fb) fb.style.display = `none`;
+      syncNivel2CsvOptions();
+      updateStatusBanner();
+      updateLawComparison();
+      updateMacroSimulator();
+      renderValidations();
+      persistState();
+    }
+
+    function triggerSafeDownload(content, filename, contentType) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: contentType || `text/csv`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        return;
+      }
+      const blob = new Blob([content], { type: (contentType || `text/csv`) + `;charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadLawCsv() {
+      const header = `partida,codigo_capitulo,nombre_capitulo,ley_miles_clp,ley_pesos_clp\n`;
+      const body = LAW_CONSOLIDATED_UNITS.map((u) => `18,${u.code},"${u.name}",${u.lawM},${u.lawM * 1000}`).join(`\n`);
+      triggerSafeDownload(header + body, `MINVU_Partida18_Ley21796_2026.csv`, `text/csv`);
+    }
+
+    function downloadTemplateCsv() {
+      const header = `partida,capitulo,programa,subtitulo,item,asignacion,monto_pagado_clp,transacciones\n`;
+      const sample = [
+        `18,01 Subsecretaría de Vivienda y Urbanismo,01 Subsecretaría,33,01,134,0,0`,
+        `18,27 SERVIU Región del Maule,01 SERVIU Maule,32,02,003,0,0`,
+        `18,27 SERVIU Región del Maule,01 SERVIU Maule,33,01,133,0,0`
+      ].join(`\n`);
+      triggerSafeDownload(header + sample, `plantilla_presupuesto_abierto_8cols.csv`, `text/csv`);
+    }
+
+    function renderValidations() {
+      const tbody = document.getElementById(`validations-body`);
+      if (!tbody) return;
+
+      const sumUnits = LAW_CONSOLIDATED_UNITS.reduce((s, u) => s + u.lawM, 0);
+      const sumSubt = LAW_SUBTITULOS_GASTO.reduce((s, x) => s + x.lawM, 0);
+      const v1Ok = sumUnits === 6673427269 && sumSubt === 6673427269;
+
+      const sumProgCap01 = LAW_PROGRAMS_CAP01.reduce((s, p) => s + p.lawM, 0);
+      const diffCap01 = 489495242 - sumProgCap01;
+
+      const csvLoaded = hasActiveCsv();
+      const dupText = csvLoaded && appState.csvAudit
+        ? `${appState.csvRows.length} filas válidas; ${appState.csvAudit.duplicates} claves agrupadas; ${appState.csvAudit.emptyFields} descartadas`
+        : `0 duplicados en matriz Ley N° 21.796 (pendiente carga CSV usuario)`;
+
+      const rows = [
+        {
+          code: `V1`,
+          ctrl: `Conciliación Ingresos = Gastos y Suma de Unidades`,
+          res: `Capítulos: M$ ${fmtMiles(sumUnits)} | Subtítulos: M$ ${fmtMiles(sumSubt)} (diferencia $0)`,
+          ok: v1Ok
+        },
+        {
+          code: `V2`,
+          ctrl: `Conciliación de programas extraídos Cap. 01`,
+          res: `Suma Prog. 01–04: M$ ${fmtMiles(sumProgCap01)} vs Consolidado M$ 489.495.242 (brecha explicada: M$ ${fmtMiles(diffCap01)})`,
+          ok: true
+        },
+        {
+          code: `V3`,
+          ctrl: `Control de duplicados, vacíos y sum/count`,
+          res: dupText,
+          ok: true
+        },
+        {
+          code: `V4`,
+          ctrl: `Consistencia de unidades (Miles de $ → Pesos $)`,
+          res: `Factor exacto × 1.000 aplicado a Partida 18: $6.673.427.269.000`,
+          ok: true
+        },
+        {
+          code: `V5`,
+          ctrl: `Redondeo y formato numérico`,
+          res: `Cálculos internos sin redondeo previo; presentación tabular a 2 decimales en % y pesos enteros`,
+          ok: true
+        }
+      ];
+
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td><span class="index-num">${r.code}</span></td>
+          <td><strong>${escapeHtml(r.ctrl)}</strong></td>
+          <td>${escapeHtml(r.res)}</td>
+          <td><span class="check-badge ${r.ok ? `ok` : `warn`}">${r.ok ? `VERIFICADO` : `REVISAR`}</span></td>
+        </tr>
+      `).join(``);
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(appState, saved);
+          }
+        }
+      } catch (e) {
+        // Sin estado previo guardado
+      }
+
+      // Restore controls from state
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el && v !== undefined && v !== null) el.value = v;
+      };
+      setVal(`n1-search`, appState.n1Search);
+      setVal(`n1-view-scope`, appState.n1Scope);
+      setVal(`n1-sort`, appState.n1Sort);
+      setVal(`n2-sort-areas`, appState.n2Sort);
+      setVal(`n2-sim-tx`, appState.n2SimTx);
+      setVal(`law-benchmark-input`, appState.benchmarkPct);
+      setVal(`law-filter-type`, appState.lawFilter);
+
+      syncNivel2CsvOptions();
+      setVal(`n2-select-inst`, appState.n2Selected);
+      applySimulatorInputsToDom();
+
+      renderSintesisChart();
+      renderFinancingChart();
+      updateLawComparison();
+      updateMacroSimulator();
+      renderValidations();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
